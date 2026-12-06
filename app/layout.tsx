@@ -16,16 +16,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <AntdProvider>
-          <Suspense fallback={null}>
-            <StoreProvider>
-              <Suspense fallback={null}>
-                <HeroRouteObserver />
-              </Suspense>
-              {children}
-            </StoreProvider>
-          </Suspense>
-        </AntdProvider>
+        {/* AntdRegistry seeds CSS cache with Math.random(); Suspense keeps that out of the prerender shell. */}
+        <Suspense fallback={null}>
+          <AntdProvider>
+            <Suspense fallback={null}>
+              <StoreProvider>
+                <Suspense fallback={null}>
+                  <HeroRouteObserver />
+                </Suspense>
+                {children}
+              </StoreProvider>
+            </Suspense>
+          </AntdProvider>
+        </Suspense>
       </body>
     </html>
   );
