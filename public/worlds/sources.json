@@ -1,0 +1,53 @@
+{
+  "usage": "Existing demo photography, locally isolated for category navigation. No inventory, authenticity or supplier/brand relationship implied.",
+  "images": [
+    {
+      "file": "shoes.png",
+      "source": "https://images.unsplash.com/photo-1600269452121-4f2416e55c28",
+      "localSource": "public/catalog/photo-1600269452121-4f2416e55c28.jpg",
+      "transform": "Manual silhouette mask, transparent padding, rotation. Illustrative category artwork only."
+    },
+    {
+      "file": "handbags.png",
+      "source": "https://images.unsplash.com/photo-1584917865442-de89df76afd3",
+      "localSource": "public/catalog/photo-1584917865442-de89df76afd3.jpg",
+      "transform": "Manual silhouette mask, transparent padding, charcoal monochrome treatment. Illustrative category artwork only."
+    },
+    {
+      "file": "furniture.png",
+      "source": "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c",
+      "localSource": "public/catalog/photo-1567538096630-e0c55bd6374c.jpg",
+      "transform": "Manual silhouette mask, transparent padding. Illustrative category artwork only."
+    },
+    {
+      "file": "clothing.png",
+      "source": "https://images.unsplash.com/photo-1434389677669-e08b4cac3105",
+      "localSource": "public/catalog/photo-1434389677669-e08b4cac3105.jpg",
+      "transform": "Manual silhouette mask, transparent padding. Illustrative category artwork only."
+    },
+    {
+      "file": "perfumes.png",
+      "source": "https://images.unsplash.com/photo-1541643600914-78b084683601",
+      "localSource": "public/catalog/photo-1541643600914-78b084683601.jpg",
+      "transform": "Manual silhouette mask, transparent padding. Illustrative category artwork only."
+    },
+    {
+      "file": "audio.png",
+      "source": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e",
+      "localSource": "public/catalog/photo-1505740420928-5e560c06d30e.jpg",
+      "transform": "Manual silhouette mask, transparent padding. Illustrative category artwork only."
+    },
+    {
+      "file": "jewelry.png",
+      "source": "https://images.unsplash.com/photo-1611591437281-460bfbe1220a",
+      "localSource": "public/catalog/photo-1611591437281-460bfbe1220a.jpg",
+      "transform": "Manual silhouette mask, transparent padding. Illustrative category artwork only."
+    },
+    {
+      "file": "gifts.png",
+      "source": "https://images.unsplash.com/photo-1513201099705-a9746e1e201f",
+      "localSource": "public/catalog/photo-1513201099705-a9746e1e201f.jpg",
+      "transform": "Manual silhouette mask, transparent padding. Illustrative category artwork only."
+    }
+  ]
+}
