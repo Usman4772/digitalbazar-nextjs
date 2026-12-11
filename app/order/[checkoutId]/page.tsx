@@ -16,11 +16,12 @@ import {
 } from "../../lib/order-api";
 import { normalizePakistaniPhone, PAKISTANI_PHONE_HINT } from "../../lib/phone";
 import { money } from "../../lib/public-api";
+import { PageLoader } from "../../components/spinner";
 
 export default function OrderPage() {
   const params = useParams<{ checkoutId: string }>();
   return (
-    <Suspense fallback={<OrderShell><p>Loading your order…</p></OrderShell>}>
+    <Suspense fallback={<OrderShell><PageLoader variant="block" label="Loading your order…" /></OrderShell>}>
       <OrderLoader key={params.checkoutId} id={params.checkoutId} />
     </Suspense>
   );
@@ -82,7 +83,7 @@ function OrderLoader({ id }: { id: string }) {
   }
 
   if (state.status === "loading") {
-    return <OrderShell><p className="sj-cart-note">Loading your order…</p></OrderShell>;
+    return <OrderShell><PageLoader variant="block" label="Loading your order…" /></OrderShell>;
   }
 
   if (state.status === "need-phone") {

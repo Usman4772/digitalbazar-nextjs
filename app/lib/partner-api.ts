@@ -52,6 +52,8 @@ export type PartnerBusiness = {
   slug: string;
   city: string;
   logoUrl: string;
+  /** Shop-page cover banner; null/undefined = branded gradient fallback. */
+  coverUrl?: string | null;
   description: string;
   status: BusinessStatus | string;
   deliveryFee: number;
@@ -388,6 +390,25 @@ export function updateBusinessSettings(
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(settings),
+  });
+}
+
+/** Upload or replace the shop-page cover banner (JPG, PNG or WebP, ≤ 5MB). */
+export function uploadBusinessCover(
+  businessId: string,
+  file: File,
+): Promise<PartnerBusiness> {
+  const form = new FormData();
+  form.append("cover", file);
+  return partnerFetch(`/auth/me/businesses/${businessId}/cover`, {
+    method: "POST",
+    body: form,
+  });
+}
+
+export function removeBusinessCover(businessId: string): Promise<PartnerBusiness> {
+  return partnerFetch(`/auth/me/businesses/${businessId}/cover`, {
+    method: "DELETE",
   });
 }
 

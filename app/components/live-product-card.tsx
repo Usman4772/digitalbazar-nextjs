@@ -8,6 +8,8 @@ import { useCart } from "../lib/cart";
 import { useFavorites } from "../lib/favorites";
 import { ownsBusiness, subscribePartnerSession } from "../lib/partner-api";
 import { money, recordProductClick, type PublicProduct } from "../lib/public-api";
+import { startNavProgress } from "./nav-progress";
+import QuickAddSheet from "./quick-add-sheet";
 import SaleCountdown from "./sale-countdown";
 import { Symbol } from "./store";
 
@@ -27,6 +29,7 @@ export default function LiveProductCard({
   const favorites = useFavorites();
   const [isPending, startTransition] = useTransition();
   const [saleEnded, setSaleEnded] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const isOwnProduct = useSyncExternalStore(
     subscribePartnerSession,
     () => ownsBusiness(product.business.id),
@@ -50,17 +53,21 @@ export default function LiveProductCard({
 
   function onCartClick() {
     if (isOwnProduct) {
+      startNavProgress();
       router.push(href);
       return;
     }
+    // Already in the cart: take the shopper there instead of silently removing
+    // it (a second/double tap used to undo the add, which read as "broken").
     if (inCart) {
-      cart.removeProduct(product.id);
+      startNavProgress();
+      router.push("/cart");
       return;
     }
     const quick = product.quickAdd;
     if (!quick) {
-      // Size (and color) must be chosen on the product page first.
-      router.push(`${href}?choose=1`);
+      // Size (and color) must be chosen first — do it in a sheet, in place.
+      setSheetOpen(true);
       return;
     }
     cart.add({
@@ -178,12 +185,15 @@ export default function LiveProductCard({
               isOwnProduct
                 ? `Your product: ${product.name}`
                 : inCart
-                  ? `Remove ${product.name} from cart`
+                  ? `${product.name} is in your cart — view cart`
                   : `Add ${product.name} to cart`
             }
           >
-            {isOwnProduct ? "Your product" : inCart ? "Remove" : product.inStock ? "Add to cart" : "Sold out"}
+            {isOwnProduct ? "Your product" : inCart ? "In cart ✓" : product.inStock ? "Add to cart" : "Sold out"}
           </button>
+          {sheetOpen ? (
+            <QuickAddSheet product={product} open={sheetOpen} onClose={() => setSheetOpen(false)} />
+          ) : null}
         </div>
       </div>
     </article>

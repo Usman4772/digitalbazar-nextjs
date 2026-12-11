@@ -25,13 +25,14 @@ import {
   normalizePakistaniPhone,
   PAKISTANI_PHONE_HINT,
 } from "../lib/phone";
+import { PageLoader } from "../components/spinner";
 
 const BusinessLocationPicker = dynamic(
   () => import("../components/business-location-picker"),
   {
     ssr: false,
     loading: () => (
-      <div className="location-picker-fallback pa-map-loading">Loading map…</div>
+      <div className="location-picker-fallback pa-map-loading"><PageLoader variant="inline" label="Loading map…" /></div>
     ),
   },
 );

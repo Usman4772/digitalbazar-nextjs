@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { PIcon } from "../../../../components/partner-icons";
 import { ProductForm } from "../../../../components/product-form";
 import { fetchProduct, getActiveBusiness, type PartnerProduct } from "../../../../lib/partner-api";
+import { PageLoader } from "../../../../components/spinner";
 
 type Loaded = { id: string; product: PartnerProduct | null; error?: string };
 
@@ -43,7 +44,7 @@ export default function EditProductPage() {
   if (loading || !businessId) {
     return (
       <main className="pp-page">
-        <p className="pp-empty">Loading product…</p>
+        <div className="pp-empty"><PageLoader variant="block" label="Loading product…" /></div>
       </main>
     );
   }

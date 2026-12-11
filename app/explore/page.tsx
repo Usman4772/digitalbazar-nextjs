@@ -9,6 +9,7 @@ import {
   money,
   type PublicProduct,
 } from "../lib/public-api";
+import { PageLoader } from "../components/spinner";
 
 export default function ExplorePage() {
   const [items, setItems] = useState<PublicProduct[]>([]);
@@ -128,7 +129,7 @@ export default function ExplorePage() {
       </div>
 
       {loading ? (
-        <div className="explore-status">Loading fresh finds…</div>
+        <div className="explore-status"><PageLoader variant="block" label="Loading fresh finds…" /></div>
       ) : error ? (
         <div className="explore-status">
           <p>{error}</p>

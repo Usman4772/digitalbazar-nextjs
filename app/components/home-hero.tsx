@@ -1,6 +1,7 @@
 "use client";
 import { Select } from "antd";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 
@@ -102,6 +103,18 @@ export default function HomeHero() {
             Discover verified businesses across Pakistan, from fashion and tech to home and gifts.
             <br className="sj-br-desktop" /> Find what you love, right in your city.
           </p>
+
+          {/* Mobile only: the navbar collapses these into the menu, so surface the two main destinations here. */}
+          <div className="sj-hero-ctas">
+            <Link className="sj-hero-cta is-primary" href="/shopping">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 7h14l1 14H4L5 7Z" /><path d="M8 8V6a4 4 0 0 1 8 0v2" /></svg>
+              Start shopping
+            </Link>
+            <Link className="sj-hero-cta is-secondary" href="/sales">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" /><circle cx="7.5" cy="7.5" r="1.3" /></svg>
+              Sales
+            </Link>
+          </div>
 
           <form className="sj-hero-search" onSubmit={submit} role="search">
             <label className="sj-hero-field sj-hero-query">

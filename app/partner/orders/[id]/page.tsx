@@ -17,6 +17,7 @@ import {
 } from "../../../lib/order-api";
 import { money } from "../../../lib/partner-api";
 import { formatPkt } from "../order-status-tag";
+import { PageLoader } from "../../../components/spinner";
 
 const FLOW: OrderStatus[] = ["pending", "confirmed", "shipped", "delivered"];
 
@@ -64,7 +65,7 @@ export default function PartnerOrderDetailPage() {
   if (loading) {
     return (
       <main className="pp-page">
-        <p className="pp-empty">Loading order…</p>
+        <div className="pp-empty"><PageLoader variant="block" label="Loading order…" /></div>
       </main>
     );
   }

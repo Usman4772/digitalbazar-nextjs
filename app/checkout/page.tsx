@@ -19,10 +19,11 @@ import { PAKISTAN_CITIES } from "../lib/pakistan-cities";
 import { normalizePakistaniPhone, PAKISTANI_PHONE_HINT } from "../lib/phone";
 import { money } from "../lib/public-api";
 import { lineProblem, useValidatedCart } from "../lib/use-validated-cart";
+import { PageLoader } from "../components/spinner";
 
 const LocationPicker = dynamic(() => import("../components/business-location-picker"), {
   ssr: false,
-  loading: () => <div className="location-picker-fallback">Loading map…</div>,
+  loading: () => <div className="location-picker-fallback"><PageLoader variant="inline" label="Loading map…" /></div>,
 });
 
 const noopSubscribe = () => () => {};
@@ -41,7 +42,7 @@ export default function CheckoutPage() {
     return (
       <main id="main" className="sj-cart-page">
         <div className="sj-container sj-cart-empty">
-          <p>{placedId ? "Order placed — opening your confirmation…" : "Loading checkout…"}</p>
+          <PageLoader variant="block" label={placedId ? "Order placed — opening your confirmation…" : "Loading checkout…"} />
         </div>
       </main>
     );

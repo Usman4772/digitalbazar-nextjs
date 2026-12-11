@@ -15,6 +15,7 @@ import {
 import { fetchProducts, getPartner, money, type PartnerProduct } from "../../lib/partner-api";
 import { useActiveBusiness } from "../../lib/use-active-business";
 import { formatPkt } from "../orders/order-status-tag";
+import { PageLoader } from "../../components/spinner";
 
 type Loaded = {
   businessId: string;
@@ -277,7 +278,7 @@ export default function DashboardHomePage() {
               ))}
             </ol>
           ) : (
-            <p className="pp-empty">{loading ? "Loading…" : "No sales yet. They will show up here."}</p>
+            loading ? <div className="pp-empty"><PageLoader variant="inline" label="Loading…" /></div> : <p className="pp-empty">No sales yet. They will show up here.</p>
           )}
           {stock.attention.length ? (
             <>
@@ -329,7 +330,7 @@ export default function DashboardHomePage() {
               </tbody>
             </table>
           ) : (
-            <p className="pp-empty">{loading ? "Loading…" : "No orders yet. They show up here as soon as a customer checks out."}</p>
+            loading ? <div className="pp-empty"><PageLoader variant="inline" label="Loading…" /></div> : <p className="pp-empty">No orders yet. They show up here as soon as a customer checks out.</p>
           )}
         </section>
 

@@ -1,7 +1,8 @@
 "use client";
 
-import { Input, Select } from "antd";
+import { Drawer, Input, Select } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
+import { useState } from "react";
 import { categories } from "../catalog";
 import { PAKISTAN_CITIES } from "../lib/pakistan-cities";
 import type { PublicBusiness } from "../lib/public-api";
@@ -37,31 +38,15 @@ type Props = {
   activeCount: number;
 };
 
-export default function CatalogFilterBar({
+/** Field set shared by the desktop bar and the mobile filter sheet. */
+function FilterFields({
   filters,
   shops,
-  ariaLabel,
-  searchAriaLabel,
   sortAriaLabel,
   onPatch,
-  onClear,
-  activeCount,
-}: Props) {
+}: Pick<Props, "filters" | "shops" | "sortAriaLabel" | "onPatch">) {
   return (
-    <div className="sj-filter-bar" aria-label={ariaLabel}>
-      <div className="sj-filter-field">
-        <span className="sj-filter-label">Search</span>
-        <Input
-          className="sj-filter-antd"
-          allowClear
-          prefix={<SearchOutlined />}
-          value={filters.search}
-          onChange={(e) => onPatch({ search: e.target.value })}
-          placeholder="Product name…"
-          aria-label={searchAriaLabel}
-        />
-      </div>
-
+    <>
       <div className="sj-filter-field sj-filter-city">
         <span className="sj-filter-label">City</span>
         <Select
@@ -137,14 +122,163 @@ export default function CatalogFilterBar({
           aria-label={sortAriaLabel}
         />
       </div>
+    </>
+  );
+}
 
-      {activeCount > 0 ? (
-        <div className="sj-filter-actions">
-          <button type="button" className="sj-filter-clear" onClick={onClear}>
-            Clear
+const QUICK_SORTS = CATALOG_SORT_OPTIONS.filter((o) => o.value !== "name");
+
+export default function CatalogFilterBar({
+  filters,
+  shops,
+  ariaLabel,
+  searchAriaLabel,
+  sortAriaLabel,
+  onPatch,
+  onClear,
+  activeCount,
+}: Props) {
+  const [sheetOpen, setSheetOpen] = useState(false);
+  // Filters counted on the "Filters" button (search lives outside the sheet).
+  const sheetCount = [
+    filters.city,
+    filters.category,
+    filters.shop,
+    filters.maxPrice.trim(),
+    filters.sort && filters.sort !== "featured" ? filters.sort : "",
+  ].filter(Boolean).length;
+  const activeCategory = categories.find((c) => c.slug === filters.category);
+
+  return (
+    <>
+      {/* Desktop / tablet: full inline filter bar (hidden ≤768px). */}
+      <div className="sj-filter-bar" aria-label={ariaLabel}>
+        <div className="sj-filter-field">
+          <span className="sj-filter-label">Search</span>
+          <Input
+            className="sj-filter-antd"
+            allowClear
+            prefix={<SearchOutlined />}
+            value={filters.search}
+            onChange={(e) => onPatch({ search: e.target.value })}
+            placeholder="Product name…"
+            aria-label={searchAriaLabel}
+          />
+        </div>
+
+        <FilterFields
+          filters={filters}
+          shops={shops}
+          sortAriaLabel={sortAriaLabel}
+          onPatch={onPatch}
+        />
+
+        {activeCount > 0 ? (
+          <div className="sj-filter-actions">
+            <button type="button" className="sj-filter-clear" onClick={onClear}>
+              Clear
+            </button>
+          </div>
+        ) : null}
+      </div>
+
+      {/* Mobile: one compact sticky row + quick chips; everything else in a sheet. */}
+      <div className="sj-filter-mobile" aria-label={ariaLabel}>
+        <div className="sj-filter-mobile-row">
+          <Input
+            className="sj-filter-mobile-search"
+            allowClear
+            prefix={<SearchOutlined />}
+            value={filters.search}
+            onChange={(e) => onPatch({ search: e.target.value })}
+            placeholder="Search products…"
+            aria-label={searchAriaLabel}
+            enterKeyHint="search"
+          />
+          <button
+            type="button"
+            className={`sj-filter-mobile-btn${sheetCount ? " has-active" : ""}`}
+            onClick={() => setSheetOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={sheetOpen}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" />
+              <circle cx="16" cy="6" r="2" />
+              <circle cx="10" cy="12" r="2" />
+              <circle cx="18" cy="18" r="2" />
+            </svg>
+            <span>Filters</span>
+            {sheetCount ? <b>{sheetCount}</b> : null}
           </button>
         </div>
-      ) : null}
-    </div>
+        <div className="sj-filter-chips" role="group" aria-label="Quick sort">
+          {filters.city ? (
+            <button type="button" className="sj-chip is-active is-removable" onClick={() => onPatch({ city: "" })} aria-label={`Remove city filter ${filters.city}`}>
+              {filters.city} <span aria-hidden="true">×</span>
+            </button>
+          ) : null}
+          {activeCategory ? (
+            <button type="button" className="sj-chip is-active is-removable" onClick={() => onPatch({ category: "", shop: "" })} aria-label={`Remove category filter ${activeCategory.name}`}>
+              {activeCategory.name} <span aria-hidden="true">×</span>
+            </button>
+          ) : null}
+          {QUICK_SORTS.map((opt) => {
+            const active = (filters.sort || "featured") === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                className={`sj-chip${active ? " is-active" : ""}`}
+                aria-pressed={active}
+                onClick={() => onPatch({ sort: opt.value })}
+              >
+                {opt.value === "low" ? "Price ↑" : opt.value === "high" ? "Price ↓" : opt.label}
+              </button>
+            );
+          })}
+          {activeCount > 0 ? (
+            <button type="button" className="sj-chip is-ghost" onClick={onClear}>
+              Clear all
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      <Drawer
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        placement="bottom"
+        title="Filters"
+        className="sj-filter-sheet"
+        rootClassName="sj-filter-sheet-root"
+        size="auto"
+        destroyOnHidden={false}
+        footer={
+          <div className="sj-filter-sheet-foot">
+            <button
+              type="button"
+              className="sj-btn sj-btn-outline"
+              onClick={onClear}
+              disabled={activeCount === 0}
+            >
+              Clear all
+            </button>
+            <button type="button" className="sj-btn sj-btn-solid" onClick={() => setSheetOpen(false)}>
+              Show results
+            </button>
+          </div>
+        }
+      >
+        <div className="sj-filter-sheet-grid">
+          <FilterFields
+            filters={filters}
+            shops={shops}
+            sortAriaLabel={sortAriaLabel}
+            onPatch={onPatch}
+          />
+        </div>
+      </Drawer>
+    </>
   );
 }

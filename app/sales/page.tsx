@@ -7,6 +7,7 @@ import CatalogFilterBar, {
   type CatalogFilters,
 } from "../components/catalog-filter-bar";
 import LiveProductCard from "../components/live-product-card";
+import { PageLoader } from "../components/spinner";
 import { Arrow } from "../components/store";
 import {
   fetchSalesFeed,
@@ -218,13 +219,15 @@ function SalesPageInner() {
         <div className="sj-shop-toolbar" aria-live="polite">
           <p>
             {loading && !items.length
-              ? "Loading sales…"
+              ? null
               : `${items.length}${hasMore ? "+" : ""} deal${items.length === 1 ? "" : "s"}`}
             {activeCount ? " · filters on" : ""}
           </p>
         </div>
 
         {error ? <p className="form-error">{error}</p> : null}
+
+        {loading && !items.length && !error ? <PageLoader variant="block" label="Loading sales…" /> : null}
 
         {!loading && !error && items.length === 0 ? (
           <div className="sj-empty">
@@ -249,7 +252,7 @@ function SalesPageInner() {
 
         {items.length > 0 ? (
           <div ref={sentinelRef} className="sj-shop-more" aria-hidden={!loadingMore}>
-            {loadingMore ? <p className="sj-shop-loading-more">Loading more…</p> : null}
+            {loadingMore ? <PageLoader variant="inline" label="Loading more…" /> : null}
             {!hasMore && !loadingMore ? (
               <p className="sj-shop-loading-more">You’ve reached the end</p>
             ) : null}
@@ -265,7 +268,7 @@ export default function SalesPage() {
     <Suspense
       fallback={
         <main id="main" className="sj-shop-page">
-          <div className="sj-container sj-pd-status">Loading sales…</div>
+          <PageLoader label="Loading sales…" />
         </main>
       }
     >

@@ -15,6 +15,7 @@ import {
   suspendBusiness,
   type AdminInvoice,
 } from "../../lib/admin-api";
+import { PageLoader } from "../../components/spinner";
 
 function defaultPeriodKey() {
   const now = new Date();
@@ -189,7 +190,7 @@ export default function AdminInvoicesPage() {
 
       <div className="ap-card" style={{ overflowX: "auto" }}>
         {loading ? (
-          <p className="ap-empty">Loading invoices…</p>
+          <div className="ap-empty"><PageLoader variant="block" label="Loading invoices…" /></div>
         ) : items.length === 0 ? (
           <p className="ap-empty">No invoices yet. Generate a month to create them from delivered orders.</p>
         ) : (

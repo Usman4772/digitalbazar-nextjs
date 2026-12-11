@@ -16,6 +16,7 @@ import {
   suspendBusiness,
   type AdminBusiness,
 } from "../../lib/admin-api";
+import { PageLoader } from "../../components/spinner";
 
 export default function AdminPartnersPage() {
   const router = useRouter();
@@ -203,7 +204,7 @@ export default function AdminPartnersPage() {
 
       <div className="ap-card" style={{ overflowX: "auto" }}>
         {loading ? (
-          <p className="ap-empty">Loading partners…</p>
+          <div className="ap-empty"><PageLoader variant="block" label="Loading partners…" /></div>
         ) : items.length === 0 ? (
           <p className="ap-empty">No shops match these filters.</p>
         ) : (

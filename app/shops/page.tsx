@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { categories, image } from "../catalog";
+import { PageLoader, Spinner } from "../components/spinner";
 import { Arrow } from "../components/store";
 import { PAKISTAN_CITIES } from "../lib/pakistan-cities";
 import {
@@ -154,8 +155,12 @@ function ShopsDirectory({ initial }: { initial: ShopsFilters }) {
               aria-label="City"
             />
           </div>
-          <button type="submit" className="shops-search-submit">
-            Search
+          <button type="submit" className="shops-search-submit" aria-label="Search">
+            <svg className="shops-search-submit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m16 16 4 4" />
+            </svg>
+            <span className="shops-search-submit-label">Search</span>
           </button>
         </form>
 
@@ -185,7 +190,7 @@ function ShopsDirectory({ initial }: { initial: ShopsFilters }) {
 
         <p className="shops-count" aria-live="polite">
           {loadedKey !== filterKey
-            ? "Finding shops…"
+            ? <><Spinner size="sm" /> Finding shops…</>
             : `${total} shop${total === 1 ? "" : "s"}`}
           {category || city || search ? " matching your filters" : ""}
         </p>
@@ -212,7 +217,7 @@ function ShopsDirectory({ initial }: { initial: ShopsFilters }) {
               <Link
                 key={shop.id}
                 href={`/shop/${shop.slug}`}
-                className={`shop-tile shop-tile-${span}`}
+                className={`shop-tile shop-tile-${span}${shop.coverUrl ? " has-cover" : ""}`}
                 style={
                   {
                     "--tile-bg": tone.bg,
@@ -238,10 +243,17 @@ function ShopsDirectory({ initial }: { initial: ShopsFilters }) {
                   </div>
                 </div>
 
-                <div className="shop-tile-art" aria-hidden="true">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={art} alt="" />
-                </div>
+                {shop.coverUrl ? (
+                  <div className="shop-tile-cover" aria-hidden="true">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={shop.coverUrl} alt="" loading="lazy" />
+                  </div>
+                ) : (
+                  <div className="shop-tile-art" aria-hidden="true">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={art} alt="" />
+                  </div>
+                )}
 
                 <div className="shop-tile-meta">
                   {productLabel ? <span>{productLabel}</span> : null}
@@ -270,7 +282,7 @@ function ShopsDirectory({ initial }: { initial: ShopsFilters }) {
               disabled={loading}
               onClick={() => void loadMore()}
             >
-              {loading ? "Loading…" : "Load more shops"} <Arrow />
+              {loading ? <><Spinner size="sm" /> Loading…</> : <>Load more shops <Arrow /></>}
             </button>
           </div>
         ) : null}
@@ -291,7 +303,7 @@ function ShopsFromUrl() {
 
 export default function ShopsPage() {
   return (
-    <Suspense fallback={<main id="main" className="shops-page" aria-busy="true" />}>
+    <Suspense fallback={<main id="main" className="shops-page" aria-busy="true"><PageLoader label="Loading shops…" /></main>}>
       <ShopsFromUrl />
     </Suspense>
   );

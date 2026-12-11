@@ -9,6 +9,7 @@ import {
 } from "../catalog-filters";
 import { fetchCategoryFeed, type PublicProduct } from "../lib/public-api";
 import LiveProductCard from "./live-product-card";
+import { Spinner } from "./spinner";
 import { Arrow, Symbol } from "./store";
 
 export default function CategoryLiveCollection({
@@ -314,7 +315,7 @@ export default function CategoryLiveCollection({
 
           <p className="editorial-count" aria-live="polite">
             {loading
-              ? "Loading live finds…"
+              ? <><Spinner size="sm" /> Loading live finds…</>
               : `${items.length} live find${items.length === 1 ? "" : "s"}${selected > 0 || search ? " matching your filters" : ""}`}
           </p>
 
@@ -374,7 +375,7 @@ export default function CategoryLiveCollection({
                 disabled={loadingMore}
                 onClick={() => void load(page + 1, true)}
               >
-                {loadingMore ? "Loading…" : "Load more"} <Arrow />
+                {loadingMore ? <><Spinner size="sm" /> Loading…</> : <>Load more <Arrow /></>}
               </button>
             </div>
           ) : null}

@@ -3,6 +3,7 @@
 import { App, Switch } from "antd";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState } from "react";
+import PartnerCoverUpload from "../../components/partner-cover-upload";
 import { PartnerConfirm } from "../../components/partner-confirm";
 import { PIcon } from "../../components/partner-icons";
 import {
@@ -18,6 +19,7 @@ import { useActiveBusiness } from "../../lib/use-active-business";
 const SUGGESTED_FEE = 100;
 const SECTIONS = [
   { id: "delivery", label: "Delivery", icon: "truck" },
+  { id: "cover", label: "Cover image", icon: "image" },
   { id: "profile", label: "Business profile", icon: "store" },
   { id: "account", label: "Your account", icon: "user" },
 ];
@@ -188,6 +190,8 @@ export default function BusinessSettingsPage() {
               </button>
             </div>
           </form>
+
+          <PartnerCoverUpload business={business ?? null} />
 
           <section id="settings-profile" className="pp-card ps-card">
             <div className="ps-head">

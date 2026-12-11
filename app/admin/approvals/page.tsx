@@ -8,6 +8,7 @@ import {
   rejectBusiness,
   type PendingBusiness,
 } from "../../lib/admin-api";
+import { PageLoader } from "../../components/spinner";
 
 export default function AdminApprovalsPage() {
   const router = useRouter();
@@ -92,7 +93,7 @@ export default function AdminApprovalsPage() {
       {error ? <p className="ap-alert" role="alert">{error}</p> : null}
 
       {loading ? (
-        <p className="ap-empty">Loading pending businesses…</p>
+        <div className="ap-empty"><PageLoader variant="block" label="Loading pending businesses…" /></div>
       ) : items.length === 0 ? (
         <div className="ap-empty ap-card">
           <h2>All caught up</h2>

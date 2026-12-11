@@ -12,6 +12,7 @@ import {
   type OrderTracking,
 } from "../lib/order-api";
 import { money } from "../lib/public-api";
+import { PageLoader } from "../components/spinner";
 
 const FLOW: OrderStatus[] = ["pending", "confirmed", "shipped", "delivered"];
 
@@ -25,7 +26,7 @@ function formatPkt(value: string | Date, withTime = true) {
 
 export default function TrackPage() {
   return (
-    <Suspense fallback={<TrackShell><p className="sj-cart-note">Loading…</p></TrackShell>}>
+    <Suspense fallback={<TrackShell><PageLoader variant="block" label="Loading…" /></TrackShell>}>
       <TrackForm />
     </Suspense>
   );

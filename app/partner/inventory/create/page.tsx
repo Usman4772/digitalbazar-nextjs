@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { PIcon } from "../../../components/partner-icons";
 import { ProductForm } from "../../../components/product-form";
 import { getActiveBusiness } from "../../../lib/partner-api";
+import { PageLoader } from "../../../components/spinner";
 
 export default function CreateProductPage() {
   const router = useRouter();
@@ -21,7 +22,7 @@ export default function CreateProductPage() {
   if (!businessId) {
     return (
       <main className="pp-page">
-        <p className="pp-empty">Loading…</p>
+        <div className="pp-empty"><PageLoader variant="block" label="Loading…" /></div>
       </main>
     );
   }
