@@ -79,6 +79,7 @@ export default function LiveProductCard({
       color: quick.color,
       hex: product.colors.find((c) => c.id === quick.colorVariantId)?.hex ?? null,
       size: quick.size,
+      optionLabel: quick.optionLabel ?? product.optionLabel ?? null,
       unitPrice: product.sellingPrice,
       listPrice: product.price,
       maxQty: product.totalStock,

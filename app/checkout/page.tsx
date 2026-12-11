@@ -20,6 +20,7 @@ import { normalizePakistaniPhone, PAKISTANI_PHONE_HINT } from "../lib/phone";
 import { money } from "../lib/public-api";
 import { lineProblem, useValidatedCart } from "../lib/use-validated-cart";
 import { PageLoader, Spinner } from "../components/spinner";
+import { optionText } from "../lib/option-display";
 
 const LocationPicker = dynamic(() => import("../components/business-location-picker"), {
   ssr: false,
@@ -360,7 +361,7 @@ function CheckoutForm({
                             <span className="sj-checkout-line">
                               <span>{line.name}</span>
                               <small>
-                                {line.color ? `${line.color} · ` : ""}Size {line.size}
+                                {[line.color, optionText(line.size, line.optionLabel)].filter(Boolean).join(" · ")}
                               </small>
                               {problem ? <small className="sj-cart-problem">{problem}</small> : null}
                             </span>
@@ -390,7 +391,7 @@ function CheckoutForm({
                     <li key={item.variantId}>
                       {item.name ?? "An item"}
                       {item.color ? ` (${item.color}` : " ("}
-                      {item.size ? `${item.color ? ", " : ""}size ${item.size})` : ")"}:{" "}
+                      {optionText(item.size) ? `${item.color ? ", " : ""}${item.size})` : ")"}:{" "}
                       {item.available > 0 ? `only ${item.available} left` : "sold out, removed"}
                     </li>
                   ))}

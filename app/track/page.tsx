@@ -13,6 +13,7 @@ import {
 } from "../lib/order-api";
 import { money } from "../lib/public-api";
 import { PageLoader, Spinner } from "../components/spinner";
+import { optionText } from "../lib/option-display";
 
 const FLOW: OrderStatus[] = ["pending", "confirmed", "shipped", "delivered"];
 
@@ -198,10 +199,11 @@ function TrackingResult({ data }: { data: OrderTracking }) {
                           {item.color ? (
                             <>
                               <i style={{ background: item.hex ?? "#ccc" }} aria-hidden="true" />
-                              {item.color} ·{" "}
+                              {item.color}
+                              {" · "}
                             </>
                           ) : null}
-                          Size {item.size} · Qty {item.qty}
+                          {optionText(item.size, item.optionLabel) ? `${optionText(item.size, item.optionLabel)} · ` : ""}Qty {item.qty}
                         </p>
                         <p className="sj-cart-unit">{money(item.unitPrice)} each</p>
                       </div>

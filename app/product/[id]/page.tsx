@@ -23,6 +23,8 @@ import {
   type PublicColorVariant,
   type PublicProductDetail,
 } from "../../lib/public-api";
+import { optionText } from "../../lib/option-display";
+import { isNoOptionValue } from "../../lib/option-schemes";
 
 type LoadState =
   | { status: "loading" }
@@ -123,17 +125,24 @@ function ProductView({ product }: { product: PublicProductDetail }) {
   const [colorId, setColorId] = useState(() => firstAvailableColor(product)?.id ?? "");
   const color: PublicColorVariant | undefined =
     product.colorVariants.find((v) => v.id === colorId) ?? product.colorVariants[0];
+  // Products without options (tech, bags, …) keep one "Standard" row per color:
+  // no picker, the row is selected automatically.
+  const hasOptions = product.colorVariants.some((v) => v.sizes.some((s) => !isNoOptionValue(s.size)));
+  const optionLabel = product.optionLabel || "Size";
+  const optionNoun = optionLabel.toLowerCase();
   const singleSize = color && color.sizes.length === 1 && color.sizes[0].inStock;
   const [sizeId, setSizeId] = useState<string | null>(singleSize ? color.sizes[0].id : null);
   const [imageIndex, setImageIndex] = useState(0);
   const [qty, setQty] = useState(1);
-  const [hint, setHint] = useState(search.get("choose") === "1" ? "Choose a size to add this to your cart." : "");
+  const [hint, setHint] = useState(
+    search.get("choose") === "1" && hasOptions ? `Choose a ${optionNoun} to add this to your cart.` : "",
+  );
   const [nudge, setNudge] = useState(0);
   const [notice, setNotice] = useState("");
   const [saleEnded, setSaleEnded] = useState(false);
   const optionsRef = useRef<HTMLDivElement | null>(null);
 
-  const size = color?.sizes.find((s) => s.id === sizeId) ?? null;
+  const size = (hasOptions ? color?.sizes.find((s) => s.id === sizeId) : color?.sizes[0]) ?? null;
   const images = color?.images.length ? color.images : product.images;
   const activeImage = images[Math.min(imageIndex, images.length - 1)];
   const stock = size?.stock ?? 0;
@@ -211,7 +220,7 @@ function ProductView({ product }: { product: PublicProductDetail }) {
       return false;
     }
     if (!size) {
-      requireOptions("Choose a size first.");
+      requireOptions(`Choose a ${optionNoun} first.`);
       return false;
     }
     cart.put({
@@ -224,6 +233,7 @@ function ProductView({ product }: { product: PublicProductDetail }) {
       color: color.color,
       hex: color.hex,
       size: size.size,
+      optionLabel: hasOptions ? optionLabel : null,
       unitPrice: color.sellingPrice,
       listPrice: color.price,
       maxQty: size.stock,
@@ -375,7 +385,7 @@ function ProductView({ product }: { product: PublicProductDetail }) {
             {color?.color || product.business.city ? (
               <p className="pdx-subtitle">
                 {color?.color ? <>{color.color}</> : null}
-                {color?.color && size ? <> · Size {size.size}</> : null}
+                {color?.color && size && optionText(size.size, optionLabel) ? <> · {optionText(size.size, optionLabel)}</> : null}
                 {color?.color ? " · " : ""}from {product.business.city}
               </p>
             ) : null}
@@ -448,12 +458,12 @@ function ProductView({ product }: { product: PublicProductDetail }) {
                 </div>
               ) : null}
 
-              {color ? (
+              {color && hasOptions ? (
                 <div className="sj-pd-option">
                   <p className="sj-pd-label">
-                    Size{size ? <>: <strong>{size.size}</strong></> : null}
+                    {optionLabel}{size ? <>: <strong>{size.size}</strong></> : null}
                   </p>
-                  <div className="sj-pd-sizes" role="radiogroup" aria-label="Size">
+                  <div className="sj-pd-sizes" role="radiogroup" aria-label={optionLabel}>
                     {color.sizes.map((s) => (
                       <button
                         key={s.id}
@@ -461,6 +471,8 @@ function ProductView({ product }: { product: PublicProductDetail }) {
                         role="radio"
                         aria-checked={s.id === sizeId}
                         disabled={!s.inStock}
+                        title={s.inStock ? undefined : `${s.size} is sold out`}
+                        aria-label={s.inStock ? undefined : `${s.size}, sold out`}
                         className={s.id === sizeId ? "is-active" : undefined}
                         onClick={() => {
                           setSizeId(s.id);
@@ -515,7 +527,7 @@ function ProductView({ product }: { product: PublicProductDetail }) {
                 <>
                   <div className="pdx-actions-price" aria-hidden="true">
                     <strong>{money(unitPrice * Math.max(1, qty))}</strong>
-                    <small>{qty > 1 ? `${qty} × ${money(unitPrice)}` : needsSize ? "Pick a size" : stockLabel}</small>
+                    <small>{qty > 1 ? `${qty} × ${money(unitPrice)}` : needsSize ? `Pick a ${optionNoun}` : stockLabel}</small>
                   </div>
                   <button
                     type="button"

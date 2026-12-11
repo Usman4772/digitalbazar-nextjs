@@ -16,6 +16,7 @@ import { fetchProducts, getPartner, money, type PartnerProduct } from "../../lib
 import { useActiveBusiness } from "../../lib/use-active-business";
 import { formatPkt } from "../orders/order-status-tag";
 import { PageLoader } from "../../components/spinner";
+import { optionText } from "../../lib/option-display";
 
 type Loaded = {
   businessId: string;
@@ -110,7 +111,7 @@ export default function DashboardHomePage() {
       if (s === "sold_out") attention.push({ id: p.id, name: p.name, status: s, detail: "0 left" });
       if (s !== "sold_out") {
         const outSizes = p.colorVariants.flatMap((v) =>
-          v.sizes.filter((row) => row.stock <= 0).map((row) => (v.color ? `${v.color} ${row.size}` : row.size)),
+          v.sizes.filter((row) => row.stock <= 0).map((row) => [v.color, optionText(row.size) ? row.size : ""].filter(Boolean).join(" ") || "Sold out"),
         );
         if (outSizes.length) {
           attention.push({ id: `${p.id}-sizes`, name: p.name, status: "sold_out", detail: outSizes.slice(0, 4).join(", ") });

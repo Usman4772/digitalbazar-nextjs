@@ -18,6 +18,7 @@ import {
 import { money } from "../../../lib/partner-api";
 import { formatPkt } from "../order-status-tag";
 import { PageLoader } from "../../../components/spinner";
+import { optionText } from "../../../lib/option-display";
 
 const FLOW: OrderStatus[] = ["pending", "confirmed", "shipped", "delivered"];
 
@@ -167,7 +168,7 @@ export default function PartnerOrderDetailPage() {
                         {item.color} ·{" "}
                       </>
                     ) : null}
-                    Size {item.size} · {item.qty} × {money(item.unitPrice)}
+                    {optionText(item.size, item.optionLabel) ? `${optionText(item.size, item.optionLabel)} · ` : ""}{item.qty} × {money(item.unitPrice)}
                     {item.listPrice > item.unitPrice ? <s style={{ marginLeft: 4 }}>{money(item.listPrice)}</s> : null}
                   </small>
                   <small className="pod-cost">

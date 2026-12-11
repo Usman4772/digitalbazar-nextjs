@@ -1,4 +1,5 @@
 import { notifyActiveBusinessChanged } from "./use-active-business";
+import type { OptionSchemeId } from "./option-schemes";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
@@ -126,6 +127,14 @@ export type PartnerProduct = {
   partnerId: string;
   name: string;
   description: string;
+  /** Category slug; null on older products (business category applies). */
+  category?: string | null;
+  /** Option scheme id; always set by the API (inferred for older products). */
+  optionScheme?: OptionSchemeId;
+  /** Storefront label ("Size", "Ring size", "Volume"); null = no options. */
+  optionLabel?: string | null;
+  /** Partner-entered label for the custom scheme. */
+  customOptionLabel?: string | null;
   colorVariants: PartnerColorVariant[];
   coverImage: string | null;
   minPrice: number;

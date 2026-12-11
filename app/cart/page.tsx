@@ -7,6 +7,7 @@ import QtyStepper from "../components/qty-stepper";
 import { lineCap, useCart, type CartLine } from "../lib/cart";
 import { money } from "../lib/public-api";
 import { lineProblem, useValidatedCart } from "../lib/use-validated-cart";
+import { optionText } from "../lib/option-display";
 
 type Group = { id: string; name: string; slug: string; lines: CartLine[] };
 
@@ -99,10 +100,11 @@ export default function CartPage() {
                               {line.color ? (
                                 <>
                                   <i style={{ background: line.hex ?? "#ccc" }} aria-hidden="true" />
-                                  {line.color} ·{" "}
+                                  {line.color}
+                                  {optionText(line.size, line.optionLabel) ? " · " : ""}
                                 </>
                               ) : null}
-                              Size {line.size}
+                              {optionText(line.size, line.optionLabel)}
                             </p>
                             <p className="sj-cart-unit">
                               {money(line.unitPrice)}

@@ -21,6 +21,7 @@ import { money } from "../../lib/partner-api";
 import { useActiveBusiness } from "../../lib/use-active-business";
 import { formatPkt } from "./order-status-tag";
 import { Spinner } from "../../components/spinner";
+import { optionText } from "../../lib/option-display";
 
 const FILTERS: { value: "" | OrderStatus; label: string }[] = [
   { value: "", label: "All" },
@@ -181,7 +182,7 @@ export default function OrdersPage() {
                     {first.color} ·{" "}
                   </>
                 ) : null}
-                {first ? `${first.size} × ${first.qty}` : ""}
+                {first ? `${optionText(first.size) ? `${first.size} × ` : "Qty "}${first.qty}` : ""}
                 {order.items.length > 1 ? ` · +${order.items.length - 1} more` : ""}
               </small>
             </div>

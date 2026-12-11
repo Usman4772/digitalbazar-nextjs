@@ -1,5 +1,6 @@
 "use client";
 
+import { isNoOptionValue } from "../lib/option-schemes";
 import { Drawer } from "antd";
 import Image from "next/image";
 import Link from "next/link";
@@ -94,7 +95,9 @@ function QuickAddBody({ product, onClose }: { product: PublicProduct; onClose: (
 
   const color: PublicColorVariant | undefined =
     detail.colorVariants.find((v) => v.id === colorId) ?? detail.colorVariants[0];
-  const size = color?.sizes.find((s) => s.id === sizeId) ?? null;
+  const hasOptions = detail.colorVariants.some((v) => v.sizes.some((s) => !isNoOptionValue(s.size)));
+  const optionLabel = detail.optionLabel || product.optionLabel || "Size";
+  const size = (hasOptions ? color?.sizes.find((s) => s.id === sizeId) : color?.sizes[0]) ?? null;
   const stock = size?.stock ?? 0;
   const maxQty = lineCap(stock);
   const image = color?.images[0] ?? detail.images[0];
@@ -104,7 +107,7 @@ function QuickAddBody({ product, onClose }: { product: PublicProduct; onClose: (
   function add() {
     if (!color) return;
     if (!size) {
-      setHint("Choose a size first.");
+      setHint(`Choose a ${optionLabel.toLowerCase()} first.`);
       return;
     }
     cart.put({
@@ -117,6 +120,7 @@ function QuickAddBody({ product, onClose }: { product: PublicProduct; onClose: (
       color: color.color,
       hex: color.hex,
       size: size.size,
+      optionLabel: hasOptions ? optionLabel : null,
       unitPrice: color.sellingPrice,
       listPrice: color.price,
       maxQty: size.stock,
@@ -170,10 +174,10 @@ function QuickAddBody({ product, onClose }: { product: PublicProduct; onClose: (
         </div>
       ) : null}
 
-      {color ? (
+      {color && hasOptions ? (
         <div className="sj-pd-option">
-          <p className="sj-pd-label">Size{size ? <>: <strong>{size.size}</strong></> : null}</p>
-          <div className="sj-pd-sizes" role="radiogroup" aria-label="Size">
+          <p className="sj-pd-label">{optionLabel}{size ? <>: <strong>{size.size}</strong></> : null}</p>
+          <div className="sj-pd-sizes" role="radiogroup" aria-label={optionLabel}>
             {color.sizes.map((s) => (
               <button
                 key={s.id}

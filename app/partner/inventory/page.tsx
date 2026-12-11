@@ -15,6 +15,7 @@ import {
   money,
   type PartnerProduct,
 } from "../../lib/partner-api";
+import { optionShort } from "../../lib/option-display";
 
 type StockFilter = "all" | "in_stock" | "low" | "out";
 type StockStatus = "in_stock" | "low_stock" | "sold_out";
@@ -187,8 +188,8 @@ export default function InventoryPage() {
               </span>
               <span className="pinv-sizes">
                 {v.sizes.map((row) => (
-                  <span key={row.id} className={`pinv-sz${row.stock <= 0 ? " is-out" : ""}`} title={row.stock <= 0 ? `${row.size} is sold out` : `${row.stock} in stock`}>
-                    {row.size} <b>{row.stock}</b>
+                  <span key={row.id} className={`pinv-sz${row.stock <= 0 ? " is-out" : ""}`} title={row.stock <= 0 ? `${optionShort(row.size)} is sold out` : `${row.stock} in stock`}>
+                    {optionShort(row.size)} <b>{row.stock}</b>
                   </span>
                 ))}
               </span>

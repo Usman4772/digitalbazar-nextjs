@@ -22,6 +22,8 @@ export type OrderItem = {
   color?: string | null;
   hex?: string | null;
   size: string;
+  /** "Size", "Ring size", "Volume"…; null = no options; missing on older orders. */
+  optionLabel?: string | null;
   qty: number;
   unitPrice: number;
   listPrice: number;

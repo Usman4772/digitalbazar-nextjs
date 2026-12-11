@@ -17,6 +17,7 @@ import {
 import { normalizePakistaniPhone, PAKISTANI_PHONE_HINT } from "../../lib/phone";
 import { money } from "../../lib/public-api";
 import { PageLoader } from "../../components/spinner";
+import { optionText } from "../../lib/option-display";
 
 export default function OrderPage() {
   const params = useParams<{ checkoutId: string }>();
@@ -165,10 +166,11 @@ function OrderLoader({ id }: { id: string }) {
                         {item.color ? (
                           <>
                             <i style={{ background: item.hex ?? "#ccc" }} aria-hidden="true" />
-                            {item.color} ·{" "}
+                            {item.color}
+                            {" · "}
                           </>
                         ) : null}
-                        Size {item.size} · Qty {item.qty}
+                        {optionText(item.size, item.optionLabel) ? `${optionText(item.size, item.optionLabel)} · ` : ""}Qty {item.qty}
                       </p>
                       <p className="sj-cart-unit">{money(item.unitPrice)} each</p>
                     </div>

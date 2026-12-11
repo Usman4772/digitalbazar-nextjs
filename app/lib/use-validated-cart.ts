@@ -35,6 +35,8 @@ export function useValidatedCart(lines: CartLine[]) {
                 unitPrice: i.unitPrice,
                 listPrice: i.listPrice,
                 maxQty: i.availableStock,
+                size: i.size,
+                optionLabel: i.optionLabel,
               })),
           );
         })

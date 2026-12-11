@@ -19,6 +19,8 @@ export type CartLine = {
   color: string | null;
   hex: string | null;
   size: string;
+  /** Option name ("Size", "Ring size", "Volume"); null = no options. Missing on older lines. */
+  optionLabel?: string | null;
   unitPrice: number;
   listPrice: number;
   maxQty: number;
@@ -133,7 +135,7 @@ export const cart = {
     );
   },
   /** Apply server truth (price / stock) to the stored snapshots. */
-  sync(updates: { productId: string; variantId: string; unitPrice?: number; listPrice?: number; maxQty?: number }[]) {
+  sync(updates: { productId: string; variantId: string; unitPrice?: number; listPrice?: number; maxQty?: number; size?: string; optionLabel?: string | null }[]) {
     const byKey = new Map(updates.map((u) => [lineKey(u.productId, u.variantId), u]));
     let changed = false;
     const next = read().map((l) => {
@@ -144,6 +146,8 @@ export const cart = {
         unitPrice: u.unitPrice ?? l.unitPrice,
         listPrice: u.listPrice ?? l.listPrice,
         maxQty: u.maxQty ?? l.maxQty,
+        size: u.size ?? l.size,
+        optionLabel: u.optionLabel !== undefined ? u.optionLabel : l.optionLabel,
       };
       if (JSON.stringify(merged) !== JSON.stringify(l)) changed = true;
       return merged;

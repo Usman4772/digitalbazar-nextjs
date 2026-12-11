@@ -1,19 +1,29 @@
 "use client";
 
-import { DatePicker } from "antd";
+import { DatePicker, Select } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState, type ReactNode } from "react";
+import { fetchCategories, type Category } from "../lib/api";
+import {
+  categoryRule,
+  effectiveOptionScheme,
+  NO_OPTION_VALUE,
+  normalizeOptionValue,
+  OPTION_SCHEMES,
+  optionLabelFor,
+  type OptionSchemeId,
+} from "../lib/option-schemes";
 import {
   createProduct,
   fetchProductColors,
+  getActiveBusiness,
   money,
   updateProduct,
   type ColorOption,
   type DiscountType,
   type PartnerProduct,
 } from "../lib/partner-api";
-import { PRODUCT_SIZE_OPTIONS } from "../lib/product-sizes";
 import { PartnerConfirm } from "./partner-confirm";
 import { PIcon } from "./partner-icons";
 import { Spinner } from "./spinner";
@@ -74,15 +84,84 @@ let keySeq = 0;
 const nextKey = () => `v${Date.now().toString(36)}${(keySeq += 1)}`;
 
 
-function emptySizes(): SizeDraft[] {
-  return PRODUCT_SIZE_OPTIONS.map((opt) => ({
-    size: opt.value,
-    enabled: false,
-    stock: 0,
-  }));
+const FALLBACK_CATEGORIES: Category[] = [
+  { _id: "clothing", name: "Clothing", slug: "clothing" },
+  { _id: "shoes", name: "Shoes", slug: "shoes" },
+  { _id: "handbags", name: "Handbags", slug: "handbags" },
+  { _id: "accessories", name: "Accessories", slug: "accessories" },
+  { _id: "perfumes", name: "Perfumes", slug: "perfumes" },
+  { _id: "gifts", name: "Gifts", slug: "gifts" },
+  { _id: "jewelry", name: "Jewelry", slug: "jewelry" },
+  { _id: "furniture", name: "Furniture & home", slug: "furniture" },
+  { _id: "audio", name: "Tech & audio", slug: "audio" },
+];
+
+/** Short names on the scheme switch. */
+const SCHEME_BUTTON: Record<OptionSchemeId, string> = {
+  none: "No size",
+  letter: "S – XXL",
+  waist: "Waist 28–40",
+  shoe: "Adult EU/UK",
+  "shoe-kids": "Kids EU/UK",
+  ring: "Ring size",
+  bangle: "Bangle size",
+  volume: "Volume (ml)",
+  custom: "Custom",
+};
+
+/** All option values offered for a scheme: presets, then the partner's own. */
+function optionValues(scheme: OptionSchemeId, customValues: string[]): string[] {
+  if (scheme === "none") return [NO_OPTION_VALUE];
+  const preset = OPTION_SCHEMES[scheme].values;
+  const lower = new Set(preset.map((v) => v.toLowerCase()));
+  return [...preset, ...customValues.filter((v) => !lower.has(v.toLowerCase()))];
 }
 
-function emptyVariant(): VariantDraft {
+/** Rebuild a colour's option rows for a value list, keeping ticks/stock/ids that still match. */
+function sizesFor(values: string[], scheme: OptionSchemeId, rows: SizeDraft[] = []): SizeDraft[] {
+  if (scheme === "none") {
+    const standard = rows.find((r) => r.size === NO_OPTION_VALUE);
+    const on = rows.filter((r) => r.enabled);
+    return [
+      {
+        size: NO_OPTION_VALUE,
+        enabled: true,
+        stock: standard?.stock ?? on.reduce((sum, r) => sum + r.stock, 0),
+        id: standard?.id ?? (on.length === 1 ? on[0].id : undefined),
+      },
+    ];
+  }
+  return values.map((value) => {
+    const row = rows.find((r) => r.size !== NO_OPTION_VALUE && r.size.toLowerCase() === value.toLowerCase());
+    return row ? { ...row, size: value } : { size: value, enabled: false, stock: 0 };
+  });
+}
+
+/** Custom values = saved values that are not presets of the scheme. */
+function initialCustomValues(initial: PartnerProduct | null | undefined, scheme: OptionSchemeId) {
+  if (!initial || scheme === "none") return [];
+  const preset = new Set(OPTION_SCHEMES[scheme].values.map((v) => v.toLowerCase()));
+  const out: string[] = [];
+  for (const v of initial.colorVariants) {
+    for (const row of v.sizes) {
+      if (!preset.has(row.size.toLowerCase()) && !out.some((o) => o.toLowerCase() === row.size.toLowerCase())) {
+        out.push(row.size);
+      }
+    }
+  }
+  return out;
+}
+
+function initialOptions(initial: PartnerProduct | null | undefined, businessCategory: string | null) {
+  const category = initial?.category ?? businessCategory ?? "";
+  const scheme: OptionSchemeId = initial
+    ? (initial.optionScheme ?? effectiveOptionScheme(initial))
+    : categoryRule(category || null).defaultScheme;
+  const customValues = initialCustomValues(initial, scheme);
+  return { category, scheme, customValues, customLabel: initial?.customOptionLabel ?? "" };
+}
+
+function emptyVariant(sizes: SizeDraft[] = sizesFor([...OPTION_SCHEMES.letter.values], "letter")): VariantDraft {
   return {
     key: nextKey(),
     color: "",
@@ -93,7 +172,7 @@ function emptyVariant(): VariantDraft {
     discountType: "none",
     discountValue: "0",
     discountEndsAt: null,
-    sizes: emptySizes(),
+    sizes,
     existingImages: [],
     newFiles: [],
   };
@@ -115,34 +194,31 @@ function sameCommercial(a: VariantDraft, b: VariantDraft) {
   return JSON.stringify(commercialOf(a)) === JSON.stringify(commercialOf(b));
 }
 
-function buildDrafts(initial?: PartnerProduct | null): VariantDraft[] {
-  if (!initial?.colorVariants.length) return [emptyVariant()];
-  const drafts = initial.colorVariants.map<VariantDraft>((v) => {
-    const byName = new Map(v.sizes.map((s) => [s.size, s]));
-    return {
-      key: nextKey(),
-      id: v.id,
-      color: v.color ?? "",
-      hex: v.hex ?? "#1F1F1F",
-      sameAsPrevious: false,
-      price: String(v.price),
-      costPrice: String(v.costPrice),
-      discountType: v.discountType,
-      discountValue: String(v.discountValue ?? 0),
-      discountEndsAt: v.discountEndsAt ?? null,
-      sizes: PRODUCT_SIZE_OPTIONS.map((opt) => {
-        const row = byName.get(opt.value);
-        return {
-          size: opt.value,
-          enabled: Boolean(row),
-          stock: row?.stock ?? 0,
-          id: row?.id,
-        };
-      }),
-      existingImages: v.images,
-      newFiles: [],
-    };
-  });
+function buildDrafts(
+  initial: PartnerProduct | null | undefined,
+  scheme: OptionSchemeId,
+  values: string[],
+): VariantDraft[] {
+  if (!initial?.colorVariants.length) return [emptyVariant(sizesFor(values, scheme))];
+  const drafts = initial.colorVariants.map<VariantDraft>((v) => ({
+    key: nextKey(),
+    id: v.id,
+    color: v.color ?? "",
+    hex: v.hex ?? "#1F1F1F",
+    sameAsPrevious: false,
+    price: String(v.price),
+    costPrice: String(v.costPrice),
+    discountType: v.discountType,
+    discountValue: String(v.discountValue ?? 0),
+    discountEndsAt: v.discountEndsAt ?? null,
+    sizes: sizesFor(
+      values,
+      scheme,
+      v.sizes.map((row) => ({ size: row.size, enabled: true, stock: row.stock, id: row.id })),
+    ),
+    existingImages: v.images,
+    newFiles: [],
+  }));
   return drafts.map((d, i) =>
     i > 0 ? { ...d, sameAsPrevious: sameCommercial(d, drafts[i - 1]) } : d,
   );
@@ -199,6 +275,34 @@ const SIZE_NAMES: Record<string, string> = {
   XL: "Extra large",
   XXL: "2X large",
 };
+/** Small helper text under an option chip. */
+function optionHint(scheme: OptionSchemeId, value: string, compact = false): string {
+  if (value === "Adjustable") return "Fits most";
+  switch (scheme) {
+    case "letter":
+      return value === "Free size" ? "One size" : (SIZE_NAMES[value] ?? "Your size");
+    case "shoe":
+    case "shoe-kids": {
+      const [eu, uk] = value.split("/");
+      if (!uk) return value;
+      return compact ? "EU / UK" : `EU ${eu} · UK ${uk}`;
+    }
+    case "waist":
+      return `${value}" waist`;
+    case "ring": {
+      // Pakistani/Indian scale: inside circumference ≈ size + 40 mm.
+      const n = Number(value);
+      return Number.isFinite(n) ? `Ø ${((n + 40) / Math.PI).toFixed(1)} mm` : "Ring";
+    }
+    case "bangle":
+      return "Bangle";
+    case "volume":
+      return "Bottle";
+    default:
+      return "Option";
+  }
+}
+
 const ISSUE_TEXT: Record<string, string> = {
   color: "a color name",
   duplicate: "a unique color name",
@@ -456,11 +560,16 @@ function PriceFields({
 
 function SizesFields({
   v,
+  scheme,
+  noun,
   onToggle,
   onStock,
   error,
 }: {
   v: VariantDraft;
+  scheme: OptionSchemeId;
+  /** Lower-case option name, e.g. "size", "ring size", "volume". */
+  noun: string;
   onToggle: (size: string, checked: boolean) => void;
   onStock: (size: string, stock: number) => void;
   error?: string;
@@ -468,38 +577,73 @@ function SizesFields({
   const [bulk, setBulk] = useState("");
   const on = v.sizes.filter((s) => s.enabled);
   const total = on.reduce((sum, s) => sum + s.stock, 0);
+
+  if (scheme === "none") {
+    const row = v.sizes[0];
+    return (
+      <div className="npf-sizes">
+        {error ? <span className="npf-err">{error}</span> : null}
+        <div className="npf-stock">
+          <div className="npf-stock-row">
+            <span className="npf-stock-size is-plain">Quantity in stock</span>
+            <div className="npf-qty">
+              <button type="button" aria-label="One fewer" disabled={!row || row.stock <= 0} onClick={() => row && onStock(row.size, row.stock - 1)}>
+                <PIcon name="minus" size={14} />
+              </button>
+              <input
+                inputMode="numeric"
+                aria-label="Stock"
+                value={row?.stock ?? 0}
+                onChange={(e) => row && onStock(row.size, Math.min(STOCK_MAX, Number(digits(e.target.value, 5)) || 0))}
+                onFocus={(e) => e.target.select()}
+              />
+              <button type="button" aria-label="One more" disabled={!row || row.stock >= STOCK_MAX} onClick={() => row && onStock(row.size, row.stock + 1)}>
+                <PIcon name="plus" size={14} />
+              </button>
+            </div>
+            {row && row.stock > 0 ? <span className="pp-pill is-ok">Selling</span> : <span className="pp-pill is-out">0 = sold out</span>}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="npf-sizes">
       <div className="npf-substep">
-        <b>1</b> Which sizes do you sell? <i className="npf-req">*</i>
+        <b>1</b> Which {noun}s do you sell? <i className="npf-req">*</i>
       </div>
-      <div className="npf-chips">
-        {v.sizes.map((s) => (
-          <label key={s.size} className={`npf-chip${s.enabled ? " is-on" : ""}`}>
-            <input type="checkbox" checked={s.enabled} onChange={(e) => onToggle(s.size, e.target.checked)} />
-            <span className="npf-box" aria-hidden>
-              <PIcon name="check" size={12} />
-            </span>
-            <span className="npf-chip-text">
-              <strong>{s.size}</strong>
-              <small>{SIZE_NAMES[s.size] ?? s.size}</small>
-            </span>
-          </label>
-        ))}
-      </div>
+      {v.sizes.length === 0 ? (
+        <p className="npf-sizes-empty">Add your own {noun} values in Basics above, then tick them here.</p>
+      ) : (
+        <div className="npf-chips">
+          {v.sizes.map((s) => (
+            <label key={s.size} className={`npf-chip${s.enabled ? " is-on" : ""}${s.size.length > 6 ? " is-wide" : ""}`}>
+              <input type="checkbox" checked={s.enabled} onChange={(e) => onToggle(s.size, e.target.checked)} />
+              <span className="npf-box" aria-hidden>
+                <PIcon name="check" size={12} />
+              </span>
+              <span className="npf-chip-text">
+                <strong>{s.size}</strong>
+                <small>{optionHint(scheme, s.size, true)}</small>
+              </span>
+            </label>
+          ))}
+        </div>
+      )}
 
       <div className="npf-substep">
         <b>2</b> How many of each do you have?
       </div>
       {error ? <span className="npf-err">{error}</span> : null}
       {on.length === 0 ? (
-        <p className="npf-sizes-empty">Tick at least one size above to set its stock.</p>
+        <p className="npf-sizes-empty">Tick at least one {noun} above to set its stock.</p>
       ) : (
         <div className="npf-stock">
           <div className="npf-stock-bulk">
             <span>Set all to</span>
             <div className="pp-input npf-bulk-in">
-              <input inputMode="numeric" aria-label="Stock for all sizes" placeholder="0" value={bulk} onChange={(e) => setBulk(digits(e.target.value, 5))} />
+              <input inputMode="numeric" aria-label={`Stock for all ${noun}s`} placeholder="0" value={bulk} onChange={(e) => setBulk(digits(e.target.value, 5))} />
             </div>
             <button
               type="button"
@@ -518,7 +662,7 @@ function SizesFields({
             <div key={s.size} className="npf-stock-row">
               <span className="npf-stock-size">
                 <strong>{s.size}</strong>
-                <small>{SIZE_NAMES[s.size] ?? s.size}</small>
+                <small>{optionHint(scheme, s.size, true)}</small>
               </span>
               <div className="npf-qty">
                 <button type="button" aria-label={`One fewer ${s.size}`} disabled={s.stock <= 0} onClick={() => onStock(s.size, s.stock - 1)}>
@@ -526,7 +670,7 @@ function SizesFields({
                 </button>
                 <input
                   inputMode="numeric"
-                  aria-label={`Stock for size ${s.size}`}
+                  aria-label={`Stock for ${noun} ${s.size}`}
                   value={s.stock}
                   onChange={(e) => onStock(s.size, Math.min(STOCK_MAX, Number(digits(e.target.value, 5)) || 0))}
                   onFocus={(e) => e.target.select()}
@@ -548,14 +692,145 @@ function SizesFields({
   );
 }
 
+function OptionSchemeField({
+  category,
+  scheme,
+  values,
+  customValues,
+  customLabel,
+  onScheme,
+  onAddCustom,
+  onRemoveCustom,
+  onCustomLabel,
+}: {
+  category: string;
+  scheme: OptionSchemeId;
+  values: string[];
+  customValues: string[];
+  customLabel: string;
+  onScheme: (scheme: OptionSchemeId) => void;
+  onAddCustom: (value: string) => void;
+  onRemoveCustom: (value: string) => void;
+  onCustomLabel: (label: string) => void;
+}) {
+  const [draft, setDraft] = useState("");
+  const [error, setError] = useState("");
+  const rule = categoryRule(category || null);
+  const choices = rule.schemes.includes(scheme) ? rule.schemes : [scheme, ...rule.schemes];
+  const def = OPTION_SCHEMES[scheme];
+  const noun = (optionLabelFor(scheme, customLabel) ?? "option").toLowerCase();
+
+  function add() {
+    const value = normalizeOptionValue(scheme, draft);
+    if (!value) {
+      setError(`“${draft.trim()}” doesn’t look like a ${noun} for ${def.name}.`);
+      return;
+    }
+    if (values.some((v) => v.toLowerCase() === value.toLowerCase())) {
+      setError(`${value} is already in the list.`);
+      return;
+    }
+    onAddCustom(value);
+    setDraft("");
+    setError("");
+  }
+
+  return (
+    <div className="npf-field npf-scheme">
+      <label id="npf-scheme-label">Sizes / options</label>
+      <div className="pp-seg" role="radiogroup" aria-labelledby="npf-scheme-label">
+        {choices.map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={scheme === id}
+            className={scheme === id ? "is-active" : undefined}
+            onClick={() => onScheme(id)}
+          >
+            {SCHEME_BUTTON[id]}
+            {id === rule.defaultScheme && category ? <i>default</i> : null}
+          </button>
+        ))}
+      </div>
+      <span className="npf-hint">{def.hint}</span>
+
+      {scheme === "custom" ? (
+        <div className="npf-field npf-scheme-label">
+          <label htmlFor="npf-opt-label">What shoppers choose</label>
+          <div className="pp-input">
+            <input
+              id="npf-opt-label"
+              maxLength={20}
+              placeholder="e.g. Storage, Pack, Length"
+              value={customLabel}
+              onChange={(e) => onCustomLabel(e.target.value)}
+            />
+          </div>
+          <span className="npf-hint">Shown on your product page, e.g. “Storage: 128GB”. Leave empty for “Option”.</span>
+        </div>
+      ) : null}
+
+      {scheme !== "none" ? (
+        <div className="npf-scheme-add">
+          <div className={`pp-input${error ? " has-error" : ""}`}>
+            <input
+              aria-label={`Add your own ${noun}`}
+              placeholder={def.customPlaceholder ? `Add your own — ${def.customPlaceholder}` : "Add your own"}
+              value={draft}
+              maxLength={20}
+              onChange={(e) => {
+                setDraft(e.target.value);
+                if (error) setError("");
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  if (draft.trim()) add();
+                }
+              }}
+            />
+          </div>
+          <button type="button" className="pp-btn pp-btn-secondary pp-btn-sm" disabled={!draft.trim()} onClick={add}>
+            <PIcon name="plus" size={14} /> Add
+          </button>
+        </div>
+      ) : null}
+      {error ? <span className="npf-err">{error}</span> : null}
+      {scheme !== "none" && customValues.length ? (
+        <div className="npf-scheme-tags">
+          {customValues.map((value) => (
+            <span key={value} className="npf-scheme-tag">
+              {value}
+              <button type="button" aria-label={`Remove ${value}`} onClick={() => onRemoveCustom(value)}>
+                <PIcon name="x" size={11} />
+              </button>
+            </span>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function ProductForm({ businessId, initial, onSaved, onCancel, cancelHref }: Props) {
   const [name, setName] = useState(initial?.name ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [hasColors, setHasColors] = useState(
     Boolean(initial?.colorVariants.some((v) => v.color)),
   );
-  const [drafts, setDrafts] = useState<VariantDraft[]>(() => buildDrafts(initial));
-  const [activeKey, setActiveKey] = useState(() => buildDrafts(initial)[0]?.key ?? "");
+  const [init] = useState(() => {
+    const options = initialOptions(initial, getActiveBusiness()?.category?.slug ?? null);
+    const drafts = buildDrafts(initial, options.scheme, optionValues(options.scheme, options.customValues));
+    return { ...options, drafts };
+  });
+  const [category, setCategory] = useState(init.category);
+  const [categories, setCategories] = useState<Category[]>(FALLBACK_CATEGORIES);
+  const [scheme, setScheme] = useState<OptionSchemeId>(init.scheme);
+  const [customValues, setCustomValues] = useState<string[]>(init.customValues);
+  const [customLabel, setCustomLabel] = useState(init.customLabel);
+  const [drafts, setDrafts] = useState<VariantDraft[]>(init.drafts);
+  const [activeKey, setActiveKey] = useState(() => init.drafts[0]?.key ?? "");
   const [palette, setPalette] = useState<ColorOption[]>(FALLBACK_COLORS);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitError, setSubmitError] = useState("");
@@ -567,7 +842,68 @@ export function ProductForm({ businessId, initial, onSaved, onCancel, cancelHref
     fetchProductColors()
       .then((colors) => colors.length && setPalette(colors))
       .catch(() => undefined);
+    fetchCategories()
+      .then((list) => list.length && setCategories(list))
+      .catch(() => undefined);
   }, []);
+
+  const values = optionValues(scheme, customValues);
+  const optionLabel = optionLabelFor(scheme, customLabel);
+  const optionNoun = (optionLabel ?? "size").toLowerCase();
+  const optionsTitle = scheme === "none" ? "Stock" : `${optionLabel}s & stock`;
+  const issueText = (key: string) => (key === "sizes" ? `at least one ${optionNoun}` : ISSUE_TEXT[key]);
+
+  /** Switch the option list for every colour, keeping matching ticks and stock. */
+  function applyScheme(next: OptionSchemeId, nextCustom: string[]) {
+    const nextValues = optionValues(next, nextCustom);
+    setScheme(next);
+    setCustomValues(nextCustom);
+    setDrafts((prev) => prev.map((d) => ({ ...d, sizes: sizesFor(nextValues, next, d.sizes) })));
+    setErrors((prev) => (prev.variants ? { ...prev, variants: undefined } : prev));
+  }
+
+  /** Custom values that still fit another scheme (e.g. 3XL stays for letter sizes). */
+  function keepCustomFor(next: OptionSchemeId) {
+    if (next === "none") return [];
+    const preset = new Set(OPTION_SCHEMES[next].values.map((v) => v.toLowerCase()));
+    return customValues
+      .map((v) => normalizeOptionValue(next, v))
+      .filter((v): v is string => Boolean(v) && !preset.has(String(v).toLowerCase()));
+  }
+
+  function changeScheme(next: OptionSchemeId) {
+    if (next === scheme) return;
+    applyScheme(next, keepCustomFor(next));
+  }
+
+  function changeCategory(slug: string) {
+    setCategory(slug);
+    const rule = categoryRule(slug);
+    // New products follow the category; edits only switch when the old scheme doesn't fit.
+    const next = !initial || !rule.schemes.includes(scheme) ? rule.defaultScheme : scheme;
+    if (next !== scheme) applyScheme(next, keepCustomFor(next));
+  }
+
+  function addCustomValue(value: string) {
+    const nextCustom = [...customValues, value];
+    const nextValues = optionValues(scheme, nextCustom);
+    setCustomValues(nextCustom);
+    setDrafts((prev) =>
+      prev.map((d, i) => ({
+        ...d,
+        sizes: sizesFor(nextValues, scheme, d.sizes).map((row) =>
+          i === activeIndex && row.size === value ? { ...row, enabled: true, stock: Math.max(1, row.stock) } : row,
+        ),
+      })),
+    );
+  }
+
+  function removeCustomValue(value: string) {
+    const nextCustom = customValues.filter((v) => v !== value);
+    const nextValues = optionValues(scheme, nextCustom);
+    setCustomValues(nextCustom);
+    setDrafts((prev) => prev.map((d) => ({ ...d, sizes: sizesFor(nextValues, scheme, d.sizes) })));
+  }
 
   const visible = hasColors ? drafts : drafts.slice(0, 1);
   const resolved = useMemo(() => resolveVariants(visible), [visible]);
@@ -635,8 +971,9 @@ export function ProductForm({ businessId, initial, onSaved, onCancel, cancelHref
           : d,
       )
       .filter((_, i) => i !== index);
-    const focus = next[Math.max(0, index - 1)] ?? next[0] ?? emptyVariant();
-    setDrafts(next.length ? next : [emptyVariant()]);
+    const blank = emptyVariant(sizesFor(values, scheme));
+    const focus = next[Math.max(0, index - 1)] ?? next[0] ?? blank;
+    setDrafts(next.length ? next : [blank]);
     setActiveKey(focus.key);
   }
 
@@ -714,7 +1051,7 @@ export function ProductForm({ businessId, initial, onSaved, onCancel, cancelHref
         ve.discount = `“Offer until” for ${label} must be in the future.`;
       }
       if (!v.sizes.some((s) => s.enabled)) {
-        ve.sizes = `Turn on at least one size for ${label}.`;
+        ve.sizes = `Turn on at least one ${optionNoun} for ${label}.`;
       }
       const images = v.existingImages.length + v.newFiles.length;
       if (images < 1) ve.images = `Add at least one photo for ${label}.`;
@@ -743,6 +1080,9 @@ export function ProductForm({ businessId, initial, onSaved, onCancel, cancelHref
     if (!initial) form.append("businessId", businessId);
     form.append("name", name.trim());
     form.append("description", description.trim());
+    if (category) form.append("category", category);
+    form.append("optionScheme", scheme);
+    if (scheme === "custom") form.append("optionLabel", customLabel.trim());
     form.append(
       "colorVariants",
       JSON.stringify(
@@ -815,16 +1155,16 @@ export function ProductForm({ businessId, initial, onSaved, onCancel, cancelHref
       ? visible.map((d, i) => ({
           label: d.color.trim() || `Color ${i + 1}`,
           ok: issuesByIndex[i].length === 0,
-          need: issuesByIndex[i].length ? `${ISSUE_TEXT[issuesByIndex[i][0]]} for ${d.color.trim() || `color ${i + 1}`}` : undefined,
+          need: issuesByIndex[i].length ? `${issueText(issuesByIndex[i][0])} for ${d.color.trim() || `color ${i + 1}`}` : undefined,
         }))
       : [
           { label: "Photos", ok: !single.includes("photos"), need: "at least one photo" },
           {
             label: "Price & cost",
             ok: !single.some((x) => x === "price" || x === "cost" || x === "discount"),
-            need: ISSUE_TEXT[single.find((x) => x === "price" || x === "cost" || x === "discount") ?? "price"],
+            need: issueText(single.find((x) => x === "price" || x === "cost" || x === "discount") ?? "price"),
           },
-          { label: "Sizes & stock", ok: !single.includes("sizes"), need: "at least one size" },
+          { label: optionsTitle, ok: !single.includes("sizes"), need: issueText("sizes") },
         ]),
   ];
   const missing = checklist.filter((c) => !c.ok);
@@ -892,10 +1232,12 @@ export function ProductForm({ businessId, initial, onSaved, onCancel, cancelHref
           </div>
           <div className="npf-block">
             <h3>
-              Sizes &amp; stock <i className="npf-req">*</i>
+              {optionsTitle} <i className="npf-req">*</i>
             </h3>
             <SizesFields
               v={activeEffective}
+              scheme={scheme}
+              noun={optionNoun}
               error={activeVariantErrors?.sizes}
               onToggle={(size, checked) => toggleSize(activeIndex, size, checked)}
               onStock={(size, stock) => setStock(activeIndex, size, stock)}
@@ -952,6 +1294,29 @@ export function ProductForm({ businessId, initial, onSaved, onCancel, cancelHref
                 <span>{description.length}/600</span>
               </span>
             </div>
+            <div className="npf-field">
+              <label htmlFor="npf-category">Category</label>
+              <Select
+                id="npf-category"
+                className="npf-category"
+                value={category || undefined}
+                placeholder="Choose a category"
+                options={categories.map((c) => ({ value: c.slug, label: c.name }))}
+                onChange={(slug: string) => changeCategory(slug)}
+              />
+              <span className="npf-hint">Sets the size type below — you can still change it.</span>
+            </div>
+            <OptionSchemeField
+              category={category}
+              scheme={scheme}
+              values={values}
+              customValues={customValues}
+              customLabel={customLabel}
+              onScheme={changeScheme}
+              onAddCustom={addCustomValue}
+              onRemoveCustom={removeCustomValue}
+              onCustomLabel={setCustomLabel}
+            />
           </section>
 
           <section className="pp-card npf-sec">
@@ -1014,13 +1379,19 @@ export function ProductForm({ businessId, initial, onSaved, onCancel, cancelHref
                   n={5}
                   title={
                     <>
-                      Sizes &amp; stock <i className="npf-req">*</i>
+                      {optionsTitle} <i className="npf-req">*</i>
                     </>
                   }
-                  sub="Tick the sizes you sell, then set how many of each you have."
+                  sub={
+                    scheme === "none"
+                      ? "How many do you have? Shoppers pick colour and quantity only."
+                      : `Tick the ${optionNoun}s you sell, then set how many of each you have.`
+                  }
                 />
                 <SizesFields
                   v={resolved[0]}
+                  scheme={scheme}
+                  noun={optionNoun}
                   error={firstVariantErrors?.sizes}
                   onToggle={(size, checked) => toggleSize(0, size, checked)}
                   onStock={(size, stock) => setStock(0, size, stock)}
@@ -1055,7 +1426,7 @@ export function ProductForm({ businessId, initial, onSaved, onCancel, cancelHref
                               </small>
                             </span>
                             {issues.length ? (
-                              <span className="pp-pill is-warn no-dot">Needs {issues[0] === "duplicate" ? "new name" : issues[0]}</span>
+                              <span className="pp-pill is-warn no-dot">Needs {issues[0] === "duplicate" ? "new name" : issues[0] === "sizes" ? optionNoun : issues[0]}</span>
                             ) : (
                               <span className="pp-pill is-ok no-dot">Ready</span>
                             )}
@@ -1161,9 +1532,11 @@ export function ProductForm({ businessId, initial, onSaved, onCancel, cancelHref
                               </dd>
                             </div>
                             <div>
-                              <dt>Sizes</dt>
+                              <dt>{scheme === "none" ? "Stock" : `${optionLabel}s`}</dt>
                               <dd>
-                                {activeEffective.sizes.filter((s) => s.enabled).map((s) => `${s.size}·${s.stock}`).join("  ") || "None yet"}
+                                {scheme === "none"
+                                  ? `${activeEffective.sizes[0]?.stock ?? 0} in stock`
+                                  : activeEffective.sizes.filter((s) => s.enabled).map((s) => `${s.size}·${s.stock}`).join("  ") || "None yet"}
                               </dd>
                             </div>
                           </dl>

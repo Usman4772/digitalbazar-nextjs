@@ -41,6 +41,7 @@ export type PublicQuickAdd = {
   variantId: string;
   color: string | null;
   size: string;
+  optionLabel?: string | null;
 };
 
 export type PublicProduct = {
@@ -61,6 +62,10 @@ export type PublicProduct = {
   inStock: boolean;
   colors: PublicColorSwatch[];
   quickAdd: PublicQuickAdd | null;
+  /** Option scheme id ("letter", "shoe", "ring", "volume", "none", …). */
+  optionScheme?: string;
+  /** Label for the option picker ("Size", "Ring size", "Volume"); null = no options. */
+  optionLabel?: string | null;
   business: PublicBusinessRef;
 };
 
@@ -111,6 +116,7 @@ export type ValidatedCartLine = {
   color?: string | null;
   hex?: string | null;
   size?: string;
+  optionLabel?: string | null;
   listPrice?: number;
   unitPrice?: number;
   lineTotal?: number;
