@@ -16,6 +16,7 @@ import {
 import { PRODUCT_SIZE_OPTIONS } from "../lib/product-sizes";
 import { PartnerConfirm } from "./partner-confirm";
 import { PIcon } from "./partner-icons";
+import { Spinner } from "./spinner";
 
 type SizeDraft = { size: string; enabled: boolean; stock: number; id?: string };
 
@@ -1237,7 +1238,7 @@ export function ProductForm({ businessId, initial, onSaved, onCancel, cancelHref
         </div>
         {cancelControl}
         <button type="submit" className="pp-btn pp-btn-primary pp-btn-lg" disabled={!complete || submitting}>
-          {submitting ? <span className="pp-spinner is-light" aria-hidden /> : <PIcon name="check" size={16} />}
+          {submitting ? <Spinner size="sm" className="is-light" /> : <PIcon name="check" size={16} />}
           {submitting ? "Saving…" : initial ? "Save changes" : "Create product"}
         </button>
       </div>

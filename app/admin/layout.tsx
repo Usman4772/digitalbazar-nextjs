@@ -6,6 +6,8 @@ import { ReactNode, useEffect, useState } from "react";
 import "../admin.css";
 import { clearAdminToken, getAdminToken } from "../lib/admin-api";
 import { partnerFontVars } from "../partner-fonts";
+import { PageLoader } from "../components/spinner";
+import BrandLogo from "../components/brand-logo";
 
 const NAV = [
   { href: "/admin", label: "Overview", exact: true },
@@ -49,7 +51,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   if (!ready) {
     return (
       <div className={`ap ap-body-scope ${partnerFontVars}`}>
-        <div className="ap-loading">Checking session…</div>
+        <div className="ap-loading"><PageLoader variant="block" label="Checking session…" /></div>
       </div>
     );
   }
@@ -63,12 +65,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     <div className={`ap ap-body-scope ${partnerFontVars}`}>
       <div className="ap-shell">
         <aside className="ap-side">
-          <Link href="/admin" className="ap-brand">
-            <span className="ap-brand-mark">S</span>
-            <span>
-              <b>Sab aik jaga</b>
-              <small>Admin</small>
-            </span>
+          <Link href="/admin" className="ap-brand" aria-label="Sakoon Mart admin home">
+            <BrandLogo variant="light" />
+            <small className="ap-brand-cap">Admin</small>
           </Link>
           <div className="ap-nav-label">Console</div>
           <nav className="ap-nav">

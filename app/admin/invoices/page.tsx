@@ -15,7 +15,7 @@ import {
   suspendBusiness,
   type AdminInvoice,
 } from "../../lib/admin-api";
-import { PageLoader } from "../../components/spinner";
+import { PageLoader, Spinner } from "../../components/spinner";
 
 function defaultPeriodKey() {
   const now = new Date();
@@ -134,7 +134,7 @@ export default function AdminInvoicesPage() {
             disabled={genBusy}
             onClick={() => void onGenerate()}
           >
-            {genBusy ? "Generating…" : "Generate month"}
+            {genBusy ? <><Spinner size="sm" className="is-light" /> Generating…</> : "Generate month"}
           </button>
           <button type="button" className="ap-btn ap-btn-secondary" onClick={() => void load()}>
             Refresh

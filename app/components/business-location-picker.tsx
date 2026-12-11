@@ -5,6 +5,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { getCityCenter } from "../lib/city-coordinates";
 import { reverseGeocode, searchLocations, type GeocodeItem } from "../lib/geocode";
+import { Spinner } from "./spinner";
 
 type Props = {
   city?: string;
@@ -287,7 +288,7 @@ export default function BusinessLocationPicker({
               if (suggestions.length) setSearchOpen(true);
             }}
           />
-          {searching ? <small className="field-hint">Searching…</small> : null}
+          {searching ? <small className="field-hint"><Spinner size="sm" /> Searching…</small> : null}
           {searchOpen && suggestions.length > 0 ? (
             <ul id="location-suggestions" className="location-suggestions" role="listbox">
               {suggestions.map((item) => (

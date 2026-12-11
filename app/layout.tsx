@@ -10,7 +10,7 @@ import "./mobile-ux.css";
 import { StoreProvider } from "./components/store";
 
 export const metadata: Metadata = {
-  title: "Sab aik jaga — Every local store. One effortless bazaar.",
+  title: "Sakoon Mart — Every local store. One effortless bazaar.",
   description: "Discover verified local businesses across Pakistan, from fashion and tech to home and gifts, all in one place.",
 };
 

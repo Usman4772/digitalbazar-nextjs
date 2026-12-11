@@ -3,6 +3,7 @@
 import { Modal } from "antd";
 import type { ReactNode } from "react";
 import { PIcon } from "./partner-icons";
+import { Spinner } from "./spinner";
 
 type Props = {
   open: boolean;
@@ -64,7 +65,7 @@ export function PartnerConfirm({
           onClick={onConfirm}
           disabled={busy}
         >
-          {busy ? <span className="pp-spinner is-light" aria-hidden /> : null}
+          {busy ? <Spinner size="sm" className="is-light" /> : null}
           {confirmLabel}
         </button>
       </div>

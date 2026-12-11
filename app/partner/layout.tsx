@@ -23,6 +23,8 @@ import {
 } from "../lib/partner-api";
 import { useActiveBusiness } from "../lib/use-active-business";
 import { partnerFontVars } from "../partner-fonts";
+import { PageLoader } from "../components/spinner";
+import BrandLogo from "../components/brand-logo";
 
 const CRUMBS: { prefix: string; label: string }[] = [
   { prefix: "/partner/dashboard", label: "Overview" },
@@ -117,7 +119,7 @@ function PartnerShell({ children }: { children: ReactNode }) {
     return (
       <div className={`pp ${partnerFontVars}`}>
         <main className="pp-loading">
-          <span className="pp-spinner" aria-hidden /> Loading partner portal…
+          <PageLoader variant="block" label="Loading partner portal…" />
         </main>
       </div>
     );
@@ -159,14 +161,9 @@ function PartnerShell({ children }: { children: ReactNode }) {
     <div className={`pp ${partnerFontVars}`}>
       <div className="pp-shell">
         <aside className="pp-side">
-          <Link href="/" className="pp-brand" aria-label="Sab aik jaga home">
-            <span className="pp-brand-mark" aria-hidden>
-              S<i />
-            </span>
-            <span>
-              <b>sab aik jaga</b>
-              <small>Partner portal</small>
-            </span>
+          <Link href="/" className="pp-brand" aria-label="Sakoon Mart home">
+            <BrandLogo variant="light" swap="900" />
+            <small className="pp-brand-cap">Partner portal</small>
           </Link>
 
           {active ? (

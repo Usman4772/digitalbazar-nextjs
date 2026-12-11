@@ -25,7 +25,7 @@ import {
   normalizePakistaniPhone,
   PAKISTANI_PHONE_HINT,
 } from "../lib/phone";
-import { PageLoader } from "../components/spinner";
+import { PageLoader, Spinner } from "../components/spinner";
 
 const BusinessLocationPicker = dynamic(
   () => import("../components/business-location-picker"),
@@ -300,7 +300,7 @@ export default function RegisterBusinessPage() {
       <form className="pa-register" onSubmit={onSubmit} noValidate>
         <header className="pa-head">
           <h1>Register your business</h1>
-          <p>Create your stall on Sab aik jaga. List products, manage orders and reach customers across Pakistan.</p>
+          <p>Create your stall on Sakoon Mart. List products, manage orders and reach customers across Pakistan.</p>
         </header>
 
         <fieldset className="pa-card pa-section">
@@ -341,7 +341,7 @@ export default function RegisterBusinessPage() {
                   required
                   autoComplete="tel"
                 />
-                {checkingPhone ? <span className="pp-spinner" aria-label="Checking phone" /> : null}
+                {checkingPhone ? <Spinner size="sm" label="Checking phone" /> : null}
               </div>
               {phoneError || fieldErrors.phone ? (
                 <small className="pa-field-error">{phoneError || fieldErrors.phone}</small>
@@ -674,7 +674,7 @@ export default function RegisterBusinessPage() {
             Already have an account? <Link href="/login">Sign in</Link>
           </p>
           <button className="pp-btn pp-btn-primary pp-btn-lg" type="submit" disabled={submitting}>
-            {submitting ? <span className="pp-spinner is-light" aria-hidden /> : null}
+            {submitting ? <Spinner size="sm" className="is-light" /> : null}
             {submitting ? "Submitting…" : "Submit for approval"}
           </button>
         </div>

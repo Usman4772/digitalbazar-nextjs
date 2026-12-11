@@ -3,6 +3,7 @@ import { Select } from "antd";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { PAKISTAN_CITIES } from "../lib/pakistan-cities";
 import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 
 const ROTATE_MS = 6500;
@@ -42,21 +43,27 @@ const SLIDES = [
   },
 ] as const;
 
-export const HERO_CITIES = [
+const POPULAR_CITIES = [
   "Lahore",
   "Karachi",
   "Islamabad",
   "Rawalpindi",
-  "Jhelum",
   "Faisalabad",
   "Multan",
   "Peshawar",
+  "Quetta",
   "Sialkot",
   "Gujranwala",
   "Gujrat",
+  "Jhelum",
   "Hyderabad",
-  "Quetta",
-] as const;
+];
+
+/** Big cities first, then every other city and town alphabetically (the select is searchable). */
+export const HERO_CITIES: string[] = [
+  ...POPULAR_CITIES,
+  ...PAKISTAN_CITIES.filter((name) => !POPULAR_CITIES.includes(name)),
+];
 
 export default function HomeHero() {
   const router = useRouter();
@@ -83,7 +90,7 @@ export default function HomeHero() {
   return (
     <section
       className="sj-hero"
-      aria-label="Welcome to Sab aik jaga"
+      aria-label="Welcome to Sakoon Mart"
       style={{ "--hero-accent": slide.accent, "--hero-ms": `${ROTATE_MS}ms` } as CSSProperties}
     >
       <div className="sj-hero-bgs" aria-hidden="true">
@@ -131,6 +138,9 @@ export default function HomeHero() {
                 value={city || undefined}
                 placeholder="All Pakistan"
                 allowClear
+                showSearch={{ optionFilterProp: "label" }}
+                notFoundContent="No city or town matches"
+                listHeight={280}
                 popupMatchSelectWidth={false}
                 getPopupContainer={() => document.body}
                 onChange={(value) => setCity(value ?? "")}

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { fetchShops, type PublicBusiness } from "../lib/public-api";
+import { PageLoader } from "./spinner";
 
 type Status = "loading" | "ready" | "error";
 
@@ -63,13 +64,16 @@ export default function FeaturedBusinesses() {
         </div>
 
         <div className="sj-biz-grid" aria-live="polite" aria-busy={status === "loading"}>
-          {status === "loading" &&
-            Array.from({ length: 4 }, (_, index) => <div key={index} className="sj-biz-card sj-biz-skeleton" aria-hidden="true"><div className="sj-biz-logo" /><div className="sj-biz-info"><i /><i /></div></div>)}
+          {status === "loading" && (
+            <div className="sj-biz-loading">
+              <PageLoader variant="block" label="Loading shops…" />
+            </div>
+          )}
           {status === "ready" && items.map((business) => <BusinessCard key={business.id} business={business} />)}
           {(status === "error" || (status === "ready" && items.length === 0)) && (
             <div className="sj-biz-empty">
               <h3>{status === "error" ? "Shops are taking a moment to load." : "New shops are joining soon."}</h3>
-              <p>{status === "error" ? "Please refresh in a little while, or browse the full directory." : "Be one of the first local stores on Sab aik jaga."}</p>
+              <p>{status === "error" ? "Please refresh in a little while, or browse the full directory." : "Be one of the first local stores on Sakoon Mart."}</p>
               <Link href={status === "error" ? "/shops" : "/register-business"} className="sj-text-link">
                 {status === "error" ? "Open the directory" : "Register your business"} →
               </Link>

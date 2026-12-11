@@ -194,7 +194,7 @@ export default function PartnerCoverUpload({ business }: Props) {
               Cancel
             </button>
             <button type="button" className="pp-btn pp-btn-primary" onClick={() => void save()} disabled={!!busy || !business}>
-              {busy === "upload" ? <span className="pp-spinner is-light" aria-hidden /> : <PIcon name="upload" size={15} />}
+              {busy === "upload" ? <Spinner size="sm" className="is-light" /> : <PIcon name="upload" size={15} />}
               {savedCover ? "Save new cover" : "Save cover"}
             </button>
           </>

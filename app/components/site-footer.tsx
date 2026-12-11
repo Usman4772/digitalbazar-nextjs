@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { categories } from "../catalog";
+import BrandLogo from "./brand-logo";
 
 export default function SiteFooter() {
   return (
@@ -7,7 +8,7 @@ export default function SiteFooter() {
       <div className="sj-container">
         <div className="sj-footer-top">
           <div className="sj-footer-brand">
-            <Link href="/" className="sj-footer-word">sab aik jaga<span>.</span></Link>
+            <Link href="/" className="sj-footer-word" aria-label="Sakoon Mart home"><BrandLogo variant="light" /></Link>
             <p>Every local store. One effortless bazaar.<br />Discover trusted businesses across Pakistan.</p>
             <Link href="/register-business" className="sj-btn sj-btn-light">Register your business</Link>
           </div>
@@ -29,7 +30,7 @@ export default function SiteFooter() {
           </nav>
         </div>
         <div className="sj-footer-bottom">
-          <span>© 2026 Sab aik jaga · Made for Pakistan</span>
+          <span>© 2026 Sakoon Mart · Made for Pakistan</span>
           <span>Prices in PKR · Verified local businesses</span>
         </div>
       </div>

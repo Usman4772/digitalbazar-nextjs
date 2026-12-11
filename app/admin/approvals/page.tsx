@@ -8,7 +8,7 @@ import {
   rejectBusiness,
   type PendingBusiness,
 } from "../../lib/admin-api";
-import { PageLoader } from "../../components/spinner";
+import { PageLoader, Spinner } from "../../components/spinner";
 
 export default function AdminApprovalsPage() {
   const router = useRouter();
@@ -137,7 +137,7 @@ export default function AdminApprovalsPage() {
                     disabled={actingId === business.id}
                     onClick={() => void onApprove(business.id)}
                   >
-                    {actingId === business.id ? "Working…" : "Approve"}
+                    {actingId === business.id ? <><Spinner size="sm" className="is-light" /> Working…</> : "Approve"}
                   </button>
                   <button
                     type="button"

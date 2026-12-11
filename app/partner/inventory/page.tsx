@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { PartnerConfirm } from "../../components/partner-confirm";
 import { PIcon } from "../../components/partner-icons";
+import { Spinner } from "../../components/spinner";
 import {
   deleteProduct,
   fetchProducts,
@@ -289,7 +290,7 @@ export default function InventoryPage() {
         </div>
         <Table
           rowKey="id"
-          loading={loading}
+          loading={{ spinning: loading, indicator: <Spinner size="md" label="Loading…" /> }}
           columns={columns}
           dataSource={filtered}
           className="pp-table"

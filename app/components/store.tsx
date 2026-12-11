@@ -7,6 +7,7 @@ import { useCart } from "../lib/cart";
 import { useFavorites } from "../lib/favorites";
 import SiteHeader from "./site-header";
 import SiteFooter from "./site-footer";
+import MobileBottomNav from "./mobile-bottom-nav";
 
 function isAppChromeHidden(pathname: string | null) {
   if (!pathname) return false;
@@ -192,6 +193,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       />
       {children}
       {!hideFooter && <SiteFooter />}
+      <MobileBottomNav />
       <div className={`toast ${notice ? "shown" : ""}`} role="status">
         <span>{notice}</span>
         <button aria-label="Dismiss notification" onClick={() => setNotice("")}>

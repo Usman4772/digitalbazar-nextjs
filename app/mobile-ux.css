@@ -399,3 +399,57 @@ button,a,[role="button"],[role="tab"],[role="radio"]{-webkit-tap-highlight-color
   .pp .ps-cover .ps-head{gap:8px}
   .pp .ps-cover-view{margin-left:auto}
 }
+
+/* ---------- Mobile bottom navigation (phones/small tablets; header menu collapses at 900px) ---------- */
+.sj-bnav,.sj-bnav-spacer{display:none}
+@media (max-width: 900px) {
+  .sj-bnav-spacer{display:block;height:calc(88px + env(safe-area-inset-bottom))}
+  .sj-bnav{display:block;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:80;max-width:520px;margin-inline:auto;pointer-events:none}
+  .sj-bnav ul{list-style:none;margin:0;padding:0 6px;display:grid;grid-template-columns:1fr 1fr 1.15fr 1fr 1fr;align-items:end;height:64px;border-radius:24px;background:#fffffff7;border:1px solid #1f1d1a12;box-shadow:0 14px 34px -10px #1f1d1a44,0 2px 6px #1f1d1a14;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);pointer-events:auto}
+  .sj-bnav li{display:flex;justify-content:center;height:100%}
+  .sj-bnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;height:100%;color:#7a746b;font-size:11px;font-weight:700;letter-spacing:.01em;-webkit-tap-highlight-color:transparent;transition:color .2s}
+  .sj-bnav a .sj-bnav-icon{display:grid;place-items:center;width:44px;height:28px;border-radius:999px;transition:background .2s,color .2s}
+  .sj-bnav a svg{width:22px!important;height:22px!important}
+  .sj-bnav a:active .sj-bnav-icon{background:#b646281a}
+  .sj-bnav a.is-active{color:#b64628}
+  .sj-bnav a.is-active .sj-bnav-icon{background:#b6462820}
+  .sj-bnav a.is-active .sj-bnav-label{font-weight:800}
+  .sj-bnav .is-center{position:relative;align-items:flex-start}
+  .sj-bnav .is-center a{position:relative;justify-content:flex-end;padding-bottom:7px;color:#1f1d1a}
+  .sj-bnav .is-center .sj-bnav-icon{position:absolute;left:50%;top:-24px;width:56px;height:56px;margin-left:-28px;border-radius:18px;transform:rotate(45deg);background:linear-gradient(135deg,#c9532f,#b64628 60%,#9f3b20);color:#fff;border:4px solid #faf9f6;box-shadow:0 12px 22px -8px #b6462899;transition:transform .25s cubic-bezier(.2,.8,.3,1.2),box-shadow .2s}
+  .sj-bnav .is-center .sj-bnav-icon svg{transform:rotate(-45deg);width:23px!important;height:23px!important}
+  .sj-bnav .is-center a:active .sj-bnav-icon{transform:rotate(45deg) scale(.93);background:linear-gradient(135deg,#c9532f,#b64628 60%,#9f3b20)}
+  .sj-bnav .is-center a.is-active .sj-bnav-icon{background:linear-gradient(135deg,#c9532f,#b64628 60%,#9f3b20);box-shadow:0 0 0 4px #b6462826,0 12px 22px -8px #b6462899}
+  .sj-bnav .is-center a.is-active{color:#b64628}
+  /* keep floating UI clear of the bar */
+  .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+  .sj-bnav a,.sj-bnav .is-center .sj-bnav-icon{transition:none}
+}
+
+/* ---------- Spinner variants for dark/coloured buttons and grids ---------- */
+.sj-spinner.is-light{color:#fff}
+.sj-btn .sj-spinner,.pp-btn .sj-spinner,button .sj-spinner.is-sm{margin-right:6px}
+.sj-biz-loading{grid-column:1/-1;display:grid;place-items:center;min-height:180px}
+.pa-loading{display:flex;align-items:center;gap:10px}
+
+/* ---------- Sakoon Mart logo ---------- */
+.sj-logo{display:inline-flex;align-items:center;line-height:0;flex:none}
+.sj-logo img.sj-logo-full,.sj-logo img.sj-logo-mark{display:block;height:var(--logo-h,44px)!important;width:auto!important;max-width:none!important}
+.sj-logo img.sj-logo-mark{display:none;height:var(--logo-mark-h,var(--logo-h,44px))!important}
+@media (max-width:480px){.sj-logo.swap-480 img.sj-logo-full{display:none}.sj-logo.swap-480 img.sj-logo-mark{display:block}}
+@media (max-width:900px){.sj-logo.swap-900 img.sj-logo-full{display:none}.sj-logo.swap-900 img.sj-logo-mark{display:block}}
+/* storefront header / footer */
+.sj-brand{--logo-h:62px;--logo-mark-h:50px;gap:0}
+.sj-footer-word{display:inline-block;--logo-h:76px;line-height:0}
+/* partner + admin + auth panels (dark backgrounds) */
+.pp .pp-brand,.pa .pa-brand,.ap .ap-brand{flex-direction:column;align-items:flex-start;gap:6px}
+.pp .pp-brand,.pa .pa-brand{--logo-h:64px;--logo-mark-h:36px}
+.ap .ap-brand{--logo-h:64px}
+.pp-brand-cap,.ap-brand-cap{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--c-side-muted,#a39c8c);font-weight:600;padding-left:4px}
+.pa-brand .pp-brand-cap{color:#a39c8c}
+@media (max-width: 900px) {
+  .pp .pp-brand{flex-direction:row;align-items:center;padding:0 4px 0 0}
+  .pp .pp-brand .pp-brand-cap{display:none}
+}

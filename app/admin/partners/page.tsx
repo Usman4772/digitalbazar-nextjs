@@ -16,7 +16,7 @@ import {
   suspendBusiness,
   type AdminBusiness,
 } from "../../lib/admin-api";
-import { PageLoader } from "../../components/spinner";
+import { PageLoader, Spinner } from "../../components/spinner";
 
 export default function AdminPartnersPage() {
   const router = useRouter();
@@ -291,7 +291,7 @@ export default function AdminPartnersPage() {
                             disabled={actingId === shop.id}
                             onClick={() => void onApprove(shop.id)}
                           >
-                            {actingId === shop.id ? "Working…" : "Approve"}
+                            {actingId === shop.id ? <><Spinner size="sm" className="is-light" /> Working…</> : "Approve"}
                           </button>
                           <button
                             type="button"

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PartnerAuthShell } from "../components/partner-auth-shell";
 import { PIcon } from "../components/partner-icons";
+import { Spinner } from "../components/spinner";
 import {
   clearPartnerSession,
   fetchPartnerMe,
@@ -68,7 +69,7 @@ export default function SelectBusinessPage() {
 
         {loading ? (
           <p className="pa-loading">
-            <span className="pp-spinner" aria-hidden /> Loading businesses…
+            <Spinner size="sm" /> Loading businesses…
           </p>
         ) : null}
         {error ? (

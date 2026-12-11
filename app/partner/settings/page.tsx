@@ -15,6 +15,7 @@ import {
   type PartnerInfo,
 } from "../../lib/partner-api";
 import { useActiveBusiness } from "../../lib/use-active-business";
+import { Spinner } from "../../components/spinner";
 
 const SUGGESTED_FEE = 100;
 const SECTIONS = [
@@ -185,7 +186,7 @@ export default function BusinessSettingsPage() {
                 Discard
               </button>
               <button type="submit" className="pp-btn pp-btn-primary" disabled={!business || saving || !dirty || feeMissing}>
-                {saving ? <span className="pp-spinner is-light" aria-hidden /> : null}
+                {saving ? <Spinner size="sm" className="is-light" /> : null}
                 Save delivery settings
               </button>
             </div>

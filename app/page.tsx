@@ -105,7 +105,7 @@ export default function Home() {
               <p className="sj-eyebrow"><i aria-hidden="true" />FOR BUSINESS OWNERS</p>
               <h2 id="owners-title">Bring your store to every phone in your city.</h2>
               <p className="sj-owner-lead">
-                Whether you run a boutique in Lahore or a gift shop in Jhelum, Sab aik jaga puts your products in front of shoppers who are looking for them.
+                Whether you run a boutique in Lahore or a gift shop in Jhelum, Sakoon Mart puts your products in front of shoppers who are looking for them.
               </p>
               <ul className="sj-owner-list">
                 {ownerBenefits.map((benefit) => (
@@ -153,7 +153,7 @@ export default function Home() {
         <div className="sj-container">
           <div className="sj-section-head sj-section-head-center">
             <div>
-              <p className="sj-eyebrow"><i aria-hidden="true" />WHY SAB AIK JAGA</p>
+              <p className="sj-eyebrow"><i aria-hidden="true" />WHY SAKOON MART</p>
               <h2 id="why-title">Everything local, finally in one place.</h2>
             </div>
           </div>

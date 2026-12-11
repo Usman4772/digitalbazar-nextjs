@@ -19,7 +19,7 @@ import { PAKISTAN_CITIES } from "../lib/pakistan-cities";
 import { normalizePakistaniPhone, PAKISTANI_PHONE_HINT } from "../lib/phone";
 import { money } from "../lib/public-api";
 import { lineProblem, useValidatedCart } from "../lib/use-validated-cart";
-import { PageLoader } from "../components/spinner";
+import { PageLoader, Spinner } from "../components/spinner";
 
 const LocationPicker = dynamic(() => import("../components/business-location-picker"), {
   ssr: false,
@@ -411,7 +411,7 @@ function CheckoutForm({
               disabled={submitting || !cartOk}
             >
               {submitting
-                ? "Placing order…"
+                ? <><Spinner size="sm" className="is-light" /> Placing order…</>
                 : validating
                   ? "Checking prices & stock…"
                   : data

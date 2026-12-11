@@ -224,7 +224,7 @@ export default function ShopDetailPage() {
     const url = window.location.href;
     try {
       if (navigator.share) {
-        await navigator.share({ title: shop.name, text: shop.description || `${shop.name} on Sab aik jaga`, url });
+        await navigator.share({ title: shop.name, text: shop.description || `${shop.name} on Sakoon Mart`, url });
         return;
       }
       await navigator.clipboard.writeText(url);

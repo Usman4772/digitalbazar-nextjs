@@ -20,6 +20,7 @@ import {
 import { money } from "../../lib/partner-api";
 import { useActiveBusiness } from "../../lib/use-active-business";
 import { formatPkt } from "./order-status-tag";
+import { Spinner } from "../../components/spinner";
 
 const FILTERS: { value: "" | OrderStatus; label: string }[] = [
   { value: "", label: "All" },
@@ -280,7 +281,7 @@ export default function OrdersPage() {
         </div>
         <Table
           rowKey="id"
-          loading={loading}
+          loading={{ spinning: loading, indicator: <Spinner size="md" label="Loading…" /> }}
           columns={columns}
           dataSource={items}
           className="pp-table"

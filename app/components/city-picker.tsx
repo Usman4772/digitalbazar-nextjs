@@ -40,10 +40,10 @@ export default function CityPicker({
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    if (!needle) return PAKISTAN_CITIES.slice(0, 40);
+    if (!needle) return PAKISTAN_CITIES.slice(0, 120);
     return PAKISTAN_CITIES.filter((city) =>
       city.toLowerCase().includes(needle),
-    ).slice(0, 40);
+    ).slice(0, 120);
   }, [query]);
 
   const select = (city: string) => {

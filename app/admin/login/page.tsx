@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { adminLogin, getAdminToken, setAdminToken } from "../../lib/admin-api";
+import { Spinner } from "../../components/spinner";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -73,7 +74,7 @@ export default function AdminLoginPage() {
           )}
 
           <button className="solid-button" type="submit" disabled={submitting}>
-            {submitting ? "Signing in…" : "Sign in"}
+            {submitting ? <><Spinner size="sm" className="is-light" /> Signing in…</> : "Sign in"}
           </button>
         </form>
 

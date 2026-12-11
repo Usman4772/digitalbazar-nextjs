@@ -11,6 +11,7 @@ import {
   subscribePartnerSession,
 } from "../lib/partner-api";
 import { Symbol } from "./store";
+import BrandLogo from "./brand-logo";
 
 const NAV_LINKS = [
   { href: "/#categories", label: "Categories" },
@@ -136,9 +137,8 @@ export default function SiteHeader({ isHome, savedCount, bagCount }: SiteHeaderP
     <>
       <header className={`sj-nav${isHome ? " is-home" : ""}${solid ? " is-solid" : ""}${menuOpen ? " is-open" : ""}`}>
         <div className="sj-nav-inner">
-          <Link href="/" className="sj-brand" aria-label="Sab aik jaga home" onClick={() => setMenuOpen(false)}>
-            <span className="sj-brand-mark" aria-hidden="true">s<span>.</span></span>
-            <span className="sj-brand-word">sab aik jaga<span>.</span></span>
+          <Link href="/" className="sj-brand" aria-label="Sakoon Mart home" onClick={() => setMenuOpen(false)}>
+            <BrandLogo swap="480" priority />
           </Link>
 
           <nav className="sj-nav-pill" aria-label="Primary">
@@ -298,7 +298,7 @@ export default function SiteHeader({ isHome, savedCount, bagCount }: SiteHeaderP
       </header>
       {!isHome && <div className="sj-nav-spacer" aria-hidden="true" />}
 
-      <dialog ref={searchDialog} className="sj-search-dialog" aria-label="Search Sab aik jaga" onClick={(event) => { if (event.target === event.currentTarget) closeSearch(); }}>
+      <dialog ref={searchDialog} className="sj-search-dialog" aria-label="Search Sakoon Mart" onClick={(event) => { if (event.target === event.currentTarget) closeSearch(); }}>
         <div className="sj-search-card">
           <form className="sj-search-form" onSubmit={submitSearch} role="search">
             <Symbol name="search" />

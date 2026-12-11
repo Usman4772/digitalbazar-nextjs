@@ -15,6 +15,7 @@ import {
   type BusinessAccessError,
 } from "../lib/partner-api";
 import { isValidPakistaniPhone, normalizePakistaniPhone, PAKISTANI_PHONE_HINT } from "../lib/phone";
+import { Spinner } from "../components/spinner";
 
 export default function PartnerLoginPage() {
   const router = useRouter();
@@ -118,7 +119,7 @@ export default function PartnerLoginPage() {
       <section className="pa-card">
         <header className="pa-head">
           <h1>Sign in</h1>
-          <p>Manage orders, stock and your business page on Sab aik jaga.</p>
+          <p>Manage orders, stock and your business page on Sakoon Mart.</p>
         </header>
 
         <form className="pa-form" onSubmit={onSubmit} noValidate>
@@ -181,13 +182,13 @@ export default function PartnerLoginPage() {
           </div>
 
           <button className="pp-btn pp-btn-primary pp-btn-lg pp-btn-block" type="submit" disabled={submitting}>
-            {submitting ? <span className="pp-spinner is-light" aria-hidden /> : null}
+            {submitting ? <Spinner size="sm" className="is-light" /> : null}
             {submitting ? "Signing in…" : "Sign in"}
           </button>
         </form>
 
         <div className="pa-switch">
-          <span>New to Sab aik jaga?</span>
+          <span>New to Sakoon Mart?</span>
           <Link href="/register-business" className="pp-btn pp-btn-secondary pp-btn-block">
             <PIcon name="store" size={16} /> Register your business
           </Link>

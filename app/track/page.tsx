@@ -12,7 +12,7 @@ import {
   type OrderTracking,
 } from "../lib/order-api";
 import { money } from "../lib/public-api";
-import { PageLoader } from "../components/spinner";
+import { PageLoader, Spinner } from "../components/spinner";
 
 const FLOW: OrderStatus[] = ["pending", "confirmed", "shipped", "delivered"];
 
@@ -116,7 +116,7 @@ function TrackForm() {
           />
         </label>
         <button type="submit" className="sj-btn sj-btn-solid" disabled={loading}>
-          {loading ? "Looking up…" : "Track order"}
+          {loading ? <><Spinner size="sm" className="is-light" /> Looking up…</> : "Track order"}
         </button>
       </form>
 

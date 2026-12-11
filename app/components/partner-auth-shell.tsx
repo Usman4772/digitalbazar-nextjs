@@ -7,6 +7,7 @@ import "../partner.css";
 import { partnerFontVars } from "../partner-fonts";
 import { PIcon } from "./partner-icons";
 import { PartnerTheme } from "./partner-theme";
+import BrandLogo from "./brand-logo";
 
 const POINTS = [
   { icon: "orders", title: "Orders in one list", text: "Confirm, ship and deliver with one tap per order." },
@@ -30,14 +31,9 @@ export function PartnerAuthShell({
         <div className={`pa ${partnerFontVars}`}>
           <div className={`pa-split${wide ? " is-wide" : ""}`}>
             <aside className="pa-panel">
-              <Link href="/" className="pa-brand" aria-label="Sab aik jaga home">
-                <span className="pp-brand-mark" aria-hidden>
-                  S<i />
-                </span>
-                <span>
-                  <b>sab aik jaga</b>
-                  <small>Partner portal</small>
-                </span>
+              <Link href="/" className="pa-brand" aria-label="Sakoon Mart home">
+                <BrandLogo variant="light" swap="480" />
+                <small className="pp-brand-cap">Partner portal</small>
               </Link>
               <div className="pa-panel-body">
                 {aside ?? (
