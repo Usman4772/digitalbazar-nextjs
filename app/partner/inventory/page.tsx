@@ -83,7 +83,7 @@ export default function InventoryPage() {
     const q = query.trim().toLowerCase();
     const match = FILTERS.find((f) => f.value === stockFilter)?.match;
     return products.filter((p) => {
-      if (q && !p.name.toLowerCase().includes(q) && !p.description.toLowerCase().includes(q)) return false;
+      if (q && !p.name.toLowerCase().includes(q) && !(p.description ?? "").toLowerCase().includes(q)) return false;
       return !match || stockStatusOf(p) === match;
     });
   }, [products, query, stockFilter]);
@@ -120,7 +120,7 @@ export default function InventoryPage() {
             <Link href={`/partner/inventory/${product.id}/edit`} className="pinv-name">
               {product.name}
             </Link>
-            <small className="pinv-desc">{product.description}</small>
+            {product.description ? <small className="pinv-desc">{product.description}</small> : null}
           </div>
         </div>
       ),

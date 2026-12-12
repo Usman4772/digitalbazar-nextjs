@@ -36,7 +36,7 @@ export default function CreateProductPage() {
         <header className="pp-page-head">
           <div>
             <h1>New product</h1>
-            <p>Five short steps. Create unlocks when everything required is filled in.</p>
+            <p>Three short steps: basics, price & stock, then sizes. Only name, category, a photo and a price are required.</p>
           </div>
         </header>
       </div>

@@ -557,10 +557,12 @@ function ProductView({ product }: { product: PublicProductDetail }) {
               </Link>
             ) : null}
 
-            <div className="pdx-section">
-              <h2>About this item</h2>
-              <p>{product.description}</p>
-            </div>
+            {product.description?.trim() ? (
+              <div className="pdx-section">
+                <h2>About this item</h2>
+                <p>{product.description}</p>
+              </div>
+            ) : null}
 
             {product.business.returnPolicy ? (
               <div className="pdx-section">
